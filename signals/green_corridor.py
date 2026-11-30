@@ -59,6 +59,15 @@ def yellow_towards(current_state, target_state):
     return result
 
 
+# Simulation second -> clock time, e.g. 1830 -> "8:30:30".
+def clock(second):
+    total = int(config.SIM_START_CLOCK_MINUTES * 60 + second)
+    hours = total // 3600
+    minutes = (total % 3600) // 60
+    seconds = total % 60
+    return "%d:%02d:%02d" % (hours, minutes, seconds)
+
+
 class GreenCorridor:
     def __init__(self):
         self.plans = {}            # tls id -> plan dict
@@ -67,7 +76,8 @@ class GreenCorridor:
         self.events = []           # short text log, printed by the terminal demo
 
     # Create or update the plan for one light.
-    def set_window(self, tls, ambulance, incoming_edge, start, end, now):
+    # label: a readable name for the light (e.g. the road leading to it).
+    def set_window(self, tls, ambulance, incoming_edge, start, end, now, label=None):
         if tls in self.plans:
             plan = self.plans[tls]
             if plan["ambulance"] != ambulance:
@@ -90,6 +100,7 @@ class GreenCorridor:
             "end": end,
             "state": "waiting",
             "since": now,
+            "label": label if label else tls,
         }
 
     # The ambulance has driven through this light.
@@ -101,8 +112,8 @@ class GreenCorridor:
         plan = self.plans[tls]
         if plan["state"] in ["yellow", "held"]:
             self.held_seconds = self.held_seconds + (now - plan["since"])
-            self.events.append("%5ds  light %-8s back to normal (held %d s)"
-                               % (now, tls, now - plan["since"]))
+            self.events.append("%s  normal  light on %s (held %d s)"
+                               % (clock(now), plan["label"], now - plan["since"]))
             self.windows_used = self.windows_used + 1
             # Back to the normal program, at the yellow right after the held
             # phase, so the waiting side gets the next green.
@@ -124,8 +135,9 @@ class GreenCorridor:
                     sumo.trafficlight.setRedYellowGreenState(tls, yellow_towards(current, green_state))
                     plan["state"] = "yellow"
                     plan["since"] = now
-                    self.events.append("%5ds  light %-8s yellow, green for %s from %d s until %d s"
-                                       % (now, tls, plan["ambulance"], plan["start"], plan["end"]))
+                    self.events.append("%s  YELLOW  light on %s -> green for %s %s to %s"
+                                       % (clock(now), plan["label"], plan["ambulance"],
+                                          clock(plan["start"]), clock(plan["end"])))
 
             elif plan["state"] == "yellow":
                 if now >= plan["since"] + config.YELLOW_SECONDS:

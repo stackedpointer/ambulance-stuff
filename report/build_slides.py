@@ -18,7 +18,7 @@ from pptx.util import Inches, Pt, Emu
 from lxml import etree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = "/home/user/ambulance-stuff"
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(HERE, "Smart_Green_Corridor_MTE.pptx")
 
 MAROON = RGBColor(0x82, 0x00, 0x19)
@@ -268,7 +268,7 @@ objectives = [
     ("Realistic traffic", "Simulate city traffic and 276 traffic lights in SUMO, with a morning rush hour."),
     ("Arrival-time ranges", "Train an ML model that predicts a range (\"42–58 s\") for each light, not one number."),
     ("Honest confidence", "Calibrate the ranges so that \"90% sure\" really means right 90% of the time."),
-    ("Measured trade-off", "Use the ranges to time green lights; measure time saved vs. delay to other drivers."),
+    ("Terminal demo", "Show the same ambulance with our lights, fixed timing and no help, side by side."),
 ]
 for index in range(len(objectives)):
     y = 1.35 + index * 1.0
@@ -343,7 +343,7 @@ columns = [
     ]),
     ("Hardware", [
         [("No hardware needed", True), (" — fully simulation-based", False)],
-        [("4-core cloud machine", True), (" — 4 simulations at once", False)],
+        [("Any 4-core computer", True), (" — 3 versions of the trip run at once", False)],
         [("Terminal interface", True), (" — live log of each light and ambulance", False)],
     ]),
 ]
@@ -365,17 +365,17 @@ stats = [
     ("8,344", "junctions on the Noida map (4 km radius)"),
     ("21,348", "one-way road pieces"),
     ("276", "traffic lights, 60 s cycle"),
-    ("9.2 M", "training rows from 3 simulator runs"),
+    ("6.6 M", "training rows from 3 simulator runs"),
 ]
 for index in range(len(stats)):
     stat(s, 0.55 + index * 3.15, 1.35, 3.0, stats[index][0], stats[index][1])
 table(s, 0.45, 3.0, 12.4, [
     ["Item", "Setting"],
-    ["Traffic", "1.5 h from 8:00 am: quiet → rush hour → easing; peak about 11,000 cars per hour"],
+    ["Traffic", "1.5 h from 8:00 am: quiet → rush hour → easing; peak about 7,900 cars per hour"],
     ["Model input", "Road length, speed limit, lanes, type, signal at end, time of day, lookahead, cars / speed / stopped cars on the road"],
-    ["Separate runs", "2 for training · 1 for testing · 1 for calibration · 1 for checking · 2 for the corridor experiment"],
-    ["Compared settings", "No help · fixed margins (−10 s / +5 s) · ours at 80%, 90%, 95% confidence"],
-    ["Measured", "Ambulance trip time, seconds waiting at red lights, extra delay to all other cars"],
+    ["Separate runs", "2 for training · 1 for testing · 1 for calibration · 1 for the demo (never seen before)"],
+    ["Demo (main.py)", "One ambulance, 7.7 km across Noida at 8:30 am: ours (90%) · fixed timing (−10 s / +5 s) · no help"],
+    ["Printed", "Live log of every light, then trip time, seconds waiting at red lights, lights held"],
 ], col_widths=[2.4, 10.0], size=14, header_size=15, row_h=0.55)
 
 # ------------------------------------------------------------------
@@ -384,14 +384,14 @@ table(s, 0.45, 3.0, 12.4, [
 s = slides[8]
 set_title(s, "Results: Arrival-Time Prediction (Noida)")
 delete_shape(shape_named(s, "TextBox 11"))
-stat(s, 0.55, 1.3, 3.0, "2.9 s", "typical error per road with our model")
-stat(s, 0.55, 2.75, 3.0, "4.8 s", "with empty-road time (what v1 used)", number_color=GREY_MID)
-stat(s, 0.55, 4.2, 3.0, "80.6%", "of real times inside the calibrated 80% range")
+stat(s, 0.55, 1.3, 3.0, "2.4 s", "typical error per road with our model")
+stat(s, 0.55, 2.75, 3.0, "4.1 s", "with empty-road time (what v1 used)", number_color=GREY_MID)
+stat(s, 0.55, 4.2, 3.0, "80–82%", "of real times inside the calibrated 80% range")
 data = CategoryChartData()
 data.categories = ["0–1 min", "1–2 min", "2–4 min", "4+ min"]
-data.add_series("Adding road ranges", (84.5, 88.3, 90.3, 91.9))
-data.add_series("Square-root rule", (68.1, 59.9, 60.4, 65.7))
-data.add_series("Calibrated (ours)", (80.5, 80.6, 80.5, 80.7))
+data.add_series("Adding road ranges", (85.7, 89.5, 90.0, 92.2))
+data.add_series("Square-root rule", (68.3, 58.1, 58.3, 73.5))
+data.add_series("Calibrated (ours)", (79.9, 82.3, 81.1, 81.5))
 frame = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(4.0), Inches(1.3), Inches(8.85), Inches(4.75), data)
 chart = frame.chart
 chart.has_title = True
@@ -423,56 +423,75 @@ value_axis.has_major_gridlines = True
 value_axis.major_gridlines.format.line.color.rgb = RGBColor(0xE0, 0xE0, 0xE0)
 value_axis.tick_labels.font.size = Pt(11)
 chart.category_axis.tick_labels.font.size = Pt(12)
-text_box(s, 4.0, 6.05, 8.85, 0.4, ["Checked live on a simulator run the model never saw (43,591 predictions). At 90% the calibrated ranges hit 90.2–91.2%."],
+text_box(s, 4.0, 6.05, 8.85, 0.4, ["Checked live on a simulator run the model never saw (46,314 predictions). At 90%, calibrated ranges hit 90.0–91.8% up to 4 min ahead."],
          size=12, bullets=False, color=GREY_MID)
 
 # ------------------------------------------------------------------
-# Slide 10: results 2 - corridor demo + search
+# Slide 10: results 2 - terminal demo on Noida
 # ------------------------------------------------------------------
 s = slides[9]
-set_title(s, "Results: Green Corridor Demo and Routing")
+set_title(s, "Results: Terminal Demo on the Noida Map")
 delete_shape(shape_named(s, "TextBox 11"))
-text_box(s, 0.5, 1.3, 7.3, 0.5, [[("One ambulance in rush hour (terminal demo, grid city)", True)]], size=17, bullets=False, color=MAROON)
-table(s, 0.5, 1.85, 7.3, [
-    ["", "No help", "Green corridor"],
-    ["Trip time", "728 s", "657 s"],
-    ["Waiting at red lights", "56 s (3 stops)", "0 s (0 stops)"],
-    ["Lights held green", "0", "7 (about 15 s each)"],
-], col_widths=[2.7, 2.2, 2.4], size=15, header_size=15, row_h=0.55, highlight_col=2)
-text_box(s, 0.5, 4.2, 7.3, 2.1, [
-    "Each light goes yellow (3 s), holds green for the ambulance, then hands the next green to the side that waited.",
-    "The ambulance was re-predicted every 5 s; windows shrank as it got closer.",
+text_box(s, 0.5, 1.3, 12.3, 0.5, [[("Same ambulance, same rush-hour traffic: 7.7 km across Noida at 8:30 am, 118 road pieces, 16 traffic lights", True)]],
+         size=16, bullets=False, color=MAROON)
+table(s, 0.5, 1.9, 8.0, [
+    ["", "Trip time", "Waiting at red lights", "Lights held"],
+    ["Ours (90% range)", "1,490 s", "0 s (0 stops)", "16 (319 s)"],
+    ["Fixed timing", "1,584 s", "14 s (1 stop)", "16 (338 s)"],
+    ["No help", "1,570 s", "156 s (8 stops)", "0"],
+], col_widths=[2.3, 1.6, 2.3, 1.8], size=15, header_size=15, row_h=0.6)
+s.shapes[-1].table.cell(1, 0).text_frame.paragraphs[0].runs[0].font.color.rgb = MAROON
+text_box(s, 0.5, 4.5, 8.0, 1.8, [
+    [("Ours: ", True), ("no stops at red lights, and the shortest trip.", False)],
+    [("Fixed timing ", True), ("missed one light: the green came at the wrong moment.", False)],
+    [("Trip times also vary with the traffic around the ambulance; ", True), ("the red-light column shows the effect of the lights most directly.", False)],
 ], size=14, space_after=6)
-card(s, 8.3, 1.3, 4.55, 5.0, GREY_LIGHT)
-text_box(s, 8.55, 1.4, 4.1, 0.5, [[("Routing on the real map (E3)", True)]], size=17, bullets=False, color=MAROON)
-stat(s, 8.55, 1.95, 4.1, "200 / 200", "random trips: A* and Dijkstra give the same fastest time")
-stat(s, 8.55, 3.45, 4.1, "35%", "fewer junctions explored by A* than Dijkstra")
-text_box(s, 8.55, 4.95, 4.1, 1.2, ["But A* is not faster in Python (7.9 ms vs 7.4 ms): the distance guess costs time at every step."],
-         size=13, bullets=False, color=GREY_DARK)
+card(s, 8.9, 1.9, 3.95, 4.4, MAROON_LIGHT)
+stat(s, 9.15, 2.1, 3.5, "156 s → 0 s", "waiting at red lights, no help vs ours")
+stat(s, 9.15, 3.6, 3.5, "80 s", "shorter trip than no help (1.3 minutes)")
+text_box(s, 9.15, 5.05, 3.5, 1.1, ["Shown by: python main.py (about 4 minutes)"], size=13, bullets=False, color=GREY_DARK)
 
 # ------------------------------------------------------------------
-# Slide 11: results 3 - E1 on Noida
+# Slide 11: results 3 - sample terminal output
 # ------------------------------------------------------------------
 s = slides[10]
-set_title(s, "Results: Green Corridor Experiment (Noida)")
+set_title(s, "Results: Sample Terminal Output")
 delete_shape(shape_named(s, "TextBox 11"))
-e1 = read_e1()
-if e1 is None:
-    box = card(s, 0.5, 1.6, 12.3, 3.0, GREY_LIGHT)
-    card_text(box, [[("Experiment E1 is running", True)],
-                    "Same ambulance trips under 5 settings on the Noida map: no help, fixed margins, ours at 80 / 90 / 95%.",
-                    "Results will be filled in here when the runs finish."], size=17, color=GREY_DARK)
-else:
-    rows = [["Setting", "Trip time", "Waiting at reds", "Stops at reds", "Green held / trip", "Extra delay to others / trip"]]
-    labels = {"none": "No help", "fixed": "Fixed margins", "ours 80%": "Ours, 80%", "ours 90%": "Ours, 90%", "ours 95%": "Ours, 95%"}
-    for key in ["none", "fixed", "ours 80%", "ours 90%", "ours 95%"]:
-        if key in e1:
-            p = e1[key]
-            rows.append([labels[key], p[2], p[3], p[4], p[5], p[6]])
-    table(s, 0.5, 1.35, 12.3, rows, col_widths=[2.2, 1.7, 2.0, 1.7, 2.1, 2.6], size=14, header_size=14, row_h=0.55)
-    note = os.environ.get("E1_NOTE", "")
-    if note:
-        text_box(s, 0.5, 4.95, 12.3, 1.4, note.split("||"), size=15, space_after=6)
+terminal = card(s, 0.5, 1.3, 12.3, 5.0, RGBColor(0x1E, 0x1E, 0x1E))
+terminal.adjustments[0] = 0.03
+log_lines = [
+    "$ python main.py",
+    "City: noida - 8344 intersections, 21348 roads",
+    "Ambulance trip: 7.7 km in a straight line, leaving at 8:30 am (rush hour)",
+    "8:30:00  SENT    AMB-1: A* route with 118 road pieces and 16 traffic lights",
+    "8:30:52  YELLOW  light on Vishwakarma Road -> green for AMB-1 8:30:54 to 8:31:16",
+    "8:31:07  normal  light on Vishwakarma Road (held 15 s)",
+    "8:37:07  YELLOW  light on Maharaja Agrasen Marg -> green for AMB-1 8:37:09 to 8:37:38",
+    "8:37:27  normal  light on Maharaja Agrasen Marg (held 20 s)",
+    "   ...",
+    "8:54:50  ARRIVED AMB-1: 1490 s trip, 0 s waiting at lights (0 stops)",
+    "",
+    "Same ambulance, same traffic:",
+    "                     trip time   waiting at red lights   lights held",
+    "  ours (90% range)     1490 s        0 s (0 stops)       16 (319 s)",
+    "  fixed timing         1584 s       14 s (1 stop)        16 (338 s)",
+    "  no help              1570 s      156 s (8 stops)        0 (0 s)",
+]
+box = s.shapes.add_textbox(Inches(0.75), Inches(1.45), Inches(11.8), Inches(4.7))
+frame = box.text_frame
+frame.word_wrap = True
+first = True
+for line in log_lines:
+    paragraph = frame.paragraphs[0] if first else frame.add_paragraph()
+    first = False
+    color = RGBColor(0xE6, 0xE6, 0xE6)
+    if "YELLOW" in line:
+        color = RGBColor(0xF2, 0xC1, 0x4E)
+    elif "ARRIVED" in line or line.startswith("  ours"):
+        color = RGBColor(0x7E, 0xD9, 0x8F)
+    elif line.startswith("$"):
+        color = RGBColor(0x9C, 0xC8, 0xFF)
+    add_runs(paragraph, line if line else " ", 13, color, font="Courier New")
 
 # ------------------------------------------------------------------
 # Slide 12: challenges
@@ -487,7 +506,7 @@ challenges = [
     ("A fake \"everyone gets faster\" result", "All test-city lights switched together, causing a red at every block. Fixed with random offsets."),
     ("Too many traffic lights", "Our first rule put 2,320 lights on Noida. A stricter rule gives a realistic 276."),
     ("Map download blocked", "The cloud network blocked OpenStreetMap at first; we built and tested on a grid city meanwhile."),
-    ("Large data, slow runs", "About 3 million rows per run; we run 4 simulations at once to save time."),
+    ("Large data, slow runs", "About 2 million rows per run, and slow predictions on a big map. Fixed with batched predictions and runs side by side."),
 ]
 for index in range(len(challenges)):
     column = index % 2
@@ -510,18 +529,18 @@ sections = [
         "Real-map routing: graph, Dijkstra, A*, KD-tree",
         "SUMO traffic with 276 lights and a rush hour",
         "ML arrival ranges + calibration (honest at 80% and 90%)",
-        "Green corridor + terminal demo",
+        "Green corridor + terminal demo (python main.py)",
     ]),
     ("Outcome so far", [
-        "Demo ambulance: 56 s at red lights → 0 s",
-        "Trip 728 s → 657 s",
+        "Noida demo: 156 s at red lights → 0 s",
+        "Trip 1,570 s → 1,490 s (80 s faster)",
         "Ranges hit their target on unseen runs",
     ]),
     ("Before final evaluation", [
         "Many emergencies at once: waiting queue, dispatch",
         "Survival-aware priority at shared lights",
         "Hospital choice by time to treatment",
-        "More simulator runs; final report",
+        "Final report",
     ]),
     ("Improvements planned", [
         "Real traffic data (TomTom / HERE)",

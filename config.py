@@ -11,7 +11,6 @@ import os
 PROJECT_FOLDER = os.path.dirname(os.path.abspath(__file__))
 DATA_FOLDER = os.path.join(PROJECT_FOLDER, "data")
 MAP_FILE = os.path.join(DATA_FOLDER, "map", "noida.json")
-RESULTS_FOLDER = os.path.join(PROJECT_FOLDER, "experiments", "results")
 
 # ---------------------------------------------------------------
 # Which part of the city we download
@@ -42,11 +41,7 @@ DEFAULT_SPEED_KMH = 25
 # Size of the backup grid city used when the real map is missing.
 GRID_CITY_SIZE = 20
 
-# ---------------------------------------------------------------
-# Experiments
-# ---------------------------------------------------------------
 RANDOM_SEED = 42
-NUMBER_OF_TEST_PAIRS = 200
 
 # ---------------------------------------------------------------
 # Week 2: traffic simulator (SUMO)
@@ -78,7 +73,6 @@ LOW_QUANTILE = 0.1              # the "fast" end of the range
 HIGH_QUANTILE = 0.9             # the "slow" end of the range
 TRAIN_SEEDS = [1, 2]            # simulator runs used for training
 TEST_SEED = 3                   # a separate run used only for testing
-CHECK_SEED = 4                  # run used for the live route check
 CALIBRATION_SEED = 5            # run used to calibrate whole-route ranges
 
 # ---------------------------------------------------------------
@@ -95,4 +89,4 @@ CONFIDENCE = 0.9        # "ours" mode: how sure the range should be
 AMBULANCE_EVERY_SECONDS = 300   # one new ambulance trip every 5 minutes
 AMBULANCE_MIN_TRIP_METERS = 2500
 DRAIN_SECONDS = 900             # extra time at the end so most cars finish
-CORRIDOR_SEEDS = [11, 12]       # simulator runs for the corridor experiment
+DEMO_SEED = 21                  # simulator run used by main.py

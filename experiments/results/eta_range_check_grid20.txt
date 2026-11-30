@@ -1,9 +1,0 @@
-Live route check on simulator run 4 (grid20), 11251 answers
-Each cell: % of real times inside the range / average range width
-
-ahead   |  count | middle err |  add up (80%)  |  sqrt (80%)    | calibrated 80% | calibrated 90%
-0 s+    |   1468 |      2.8 s |  81.2% /   9.0 s |  81.2% /   9.0 s |  81.3% /   9.0 s |  90.9% /  11.7 s
-60 s+   |   2895 |      6.7 s |  82.3% /  22.4 s |  63.2% /  14.5 s |  81.0% /  21.5 s |  91.2% /  27.8 s
-120 s+  |   3774 |     13.3 s |  83.9% /  45.4 s |  48.3% /  21.1 s |  78.1% /  40.4 s |  90.2% /  52.9 s
-240 s+  |   3111 |     21.8 s |  85.2% /  77.2 s |  39.1% /  27.5 s |  80.5% /  69.1 s |  91.0% /  90.8 s
-480 s+  |      3 |     50.9 s |  66.7% / 140.4 s |  66.7% /  48.3 s |  66.7% / 125.6 s |  66.7% / 165.0 s

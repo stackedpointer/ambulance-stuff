@@ -5,9 +5,7 @@ When a car enters a road, we predict the time until it finishes each of
 its next roads (up to 10), exactly as we will for an ambulance. Then we
 watch the car and record the real (ambulance-style) times.
 
-Used twice:
-  - by ml/calibrate.py on one run, to learn how wrong the ranges are
-  - by experiments/eta_range_check.py on another run, to check the fix
+Used by ml/calibrate.py to learn how wrong the raw ranges are.
 """
 
 import random

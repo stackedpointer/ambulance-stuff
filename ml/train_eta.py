@@ -143,7 +143,7 @@ def main():
         mid.append(three[1])
         high.append(three[2])
 
-    results_file = os.path.join(config.RESULTS_FOLDER, "eta_model_" + city.name + ".txt")
+    results_file = os.path.join(folder, "model_check.txt")
     report(test, low, mid, high, results_file)
     print("Models saved in", folder)
 

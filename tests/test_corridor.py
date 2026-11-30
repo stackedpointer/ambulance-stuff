@@ -72,3 +72,9 @@ def test_yellow_only_where_green_turns_red():
 
 def test_edge_of_lane():
     assert edge_of_lane("e_12_34_1") == "e_12_34"
+
+
+def test_clock_time():
+    from signals.green_corridor import clock
+    assert clock(0) == "8:00:00"
+    assert clock(1830) == "8:30:30"

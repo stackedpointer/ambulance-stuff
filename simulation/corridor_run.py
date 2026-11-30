@@ -26,7 +26,7 @@ from city.geo import distance_meters
 from ml.calibrate import load_calibrator
 from ml.predict_eta import EtaModel
 from search.astar import astar
-from signals.green_corridor import GreenCorridor
+from signals.green_corridor import GreenCorridor, clock
 from signals.windows import plan_window
 from simulation.make_traffic import write_trips
 from simulation.road_watcher import RoadWatcher
@@ -135,13 +135,13 @@ class CorridorRun:
             sumo.route.add("route_" + name, edges)
             sumo.vehicle.add(name, "route_" + name, typeID="ambulance")
         except Exception as error:
-            self.log("%5ds  could not add %s: %s" % (now, name, error))
+            self.log("%s  could not add %s: %s" % (clock(now), name, error))
             return
         ambulance = Ambulance(name, now, edges, signals)
         self.ambulances.append(ambulance)
         self.active[name] = ambulance
-        self.log("%5ds  %s sent: %d roads, %d traffic lights, A* guess %.0f s"
-                 % (now, name, len(edges), len(signals), travel_time))
+        self.log("%s  SENT    %s: A* route with %d road pieces and %d traffic lights (A* guess %.0f s)"
+                 % (clock(now), name, len(edges), len(signals), travel_time))
 
     # Predict arrival at each light ahead and update its green window.
     def replan(self, ambulance, now, road_watcher):
@@ -172,7 +172,9 @@ class CorridorRun:
             guess = guesses[route_index - ambulance.index]
             low, high = self.calibrator.calibrated_range(guess, self.confidence)
             start, end = plan_window(self.mode, now, guess["mid"], low, high)
-            self.corridor.set_window(light, ambulance.name, incoming_edge, start, end, now)
+            road = self.roads[incoming_edge]
+            label = road.name if road.name != "" else "an unnamed " + road.road_type + " road"
+            self.corridor.set_window(light, ambulance.name, incoming_edge, start, end, now, label)
 
     def follow(self, ambulance, now, road_watcher):
         edge = sumo.vehicle.getRoadID(ambulance.name)
@@ -196,7 +198,7 @@ class CorridorRun:
                     ambulance.light_wait_seconds = ambulance.light_wait_seconds + 1
                     if ambulance.moving:
                         ambulance.light_stops = ambulance.light_stops + 1
-                        self.log("%5ds  %s STOPPED at a red light" % (now, ambulance.name))
+                        self.log("%s  STOPPED %s at a red light" % (clock(now), ambulance.name))
             ambulance.moving = False
         else:
             ambulance.moving = True
@@ -238,8 +240,8 @@ class CorridorRun:
                 if name in arrived:
                     ambulance.trip_time = now - ambulance.depart
                     del self.active[name]
-                    self.log("%5ds  %s ARRIVED: %d s trip, %d s waiting at lights (%d stops)"
-                             % (now, name, ambulance.trip_time,
+                    self.log("%s  ARRIVED %s: %d s trip, %d s waiting at lights (%d stops)"
+                             % (clock(now), name, ambulance.trip_time,
                                 ambulance.light_wait_seconds, ambulance.light_stops))
                     continue
                 self.follow(ambulance, now, road_watcher)

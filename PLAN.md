@@ -32,8 +32,9 @@ real traffic simulator.
 
 ## Scope decisions
 
-- **Terminal only.** No dashboard. `main.py` prints a live log.
-- **Dropped:** dashboard, ALT landmarks, Hungarian method.
+- **Terminal only.** No dashboard and no experiment scripts. `main.py` prints a
+  live log and a comparison table (ours / fixed timing / no help).
+- **Dropped:** dashboard, experiments folder, ALT landmarks, Hungarian method.
 - Dispatch uses backwards Dijkstra (already written).
 - Map: Noida from OpenStreetMap when it can be downloaded; a 20×20 grid city
   until then.
@@ -54,7 +55,8 @@ real traffic simulator.
 ambulance-stuff/
 ├── README.md, PLAN.md, requirements.txt
 ├── config.py              every tunable number
-├── main.py                terminal demo: one ambulance, live log
+├── main.py                terminal demo: one ambulance, three ways, live log + table
+├── setup_model.py         one-time setup: map, traffic data, model, calibration
 │
 ├── data/
 │   ├── map/               downloaded OpenStreetMap map
@@ -71,8 +73,7 @@ ambulance-stuff/
 ├── signals/               windows (when), green_corridor (switching lights)
 │                          + week 4: scheduler, survival
 ├── dispatch/              week 4: request_queue, hospital_choice
-├── experiments/           e1_corridor, e3_search_speed, eta_range_check,
-│                          + week 5: e4_many_emergencies; results/
+├── report/                presentation + build script
 └── tests/
 ```
 
@@ -103,7 +104,6 @@ ambulance-stuff/
 |---|---|
 | 1 | Graph, Dijkstra, A*, KD-tree, tests — done |
 | 2 | SUMO traffic, dataset, ETA model, live range check — done |
-| 3 | Ambulance-style target, calibration, green windows, ambulance in SUMO, terminal demo, E1 — done |
+| 3 | Ambulance-style target, calibration, green windows, Noida map, terminal demo — done |
 | 4 | Many emergencies: request queue, dispatch, hospital choice, survival-aware clash rules |
-| 5 | E4 (many at once), several seeds, real Noida map if available |
-| 6 | Report and presentation |
+| 5–6 | Report and presentation |

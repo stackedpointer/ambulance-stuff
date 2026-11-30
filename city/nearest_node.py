@@ -59,7 +59,7 @@ class NearestNodeFinder:
         first_id = graph.all_node_ids()[0]
         self.origin_lat = graph.intersections[first_id].lat
         self.origin_lon = graph.intersections[first_id].lon
-        self.nodes_checked = 0   # counts work done, for experiments
+        self.nodes_checked = 0   # counts work done (used by a test)
 
         points = []
         for node_id in graph.intersections:
