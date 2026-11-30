@@ -44,7 +44,7 @@ GRID_CITY_SIZE = 20
 RANDOM_SEED = 42
 
 # ---------------------------------------------------------------
-# Week 2: traffic simulator (SUMO)
+# Traffic simulator (SUMO)
 # ---------------------------------------------------------------
 SUMO_FOLDER = os.path.join(DATA_FOLDER, "sumo")
 TRAINING_FOLDER = os.path.join(DATA_FOLDER, "training")
@@ -62,7 +62,7 @@ PEAK_CARS_PER_HOUR_PER_ROAD_KM = 5
 MIN_TRIP_METERS = 1000          # ignore very short trips
 
 # ---------------------------------------------------------------
-# Week 2: arrival-time (ETA) model
+# Arrival-time (ETA) model
 # ---------------------------------------------------------------
 SNAPSHOT_EVERY_SECONDS = 30     # how often we "look at" every road
 # How far ahead we predict, in seconds. Each recorded trip gives one
@@ -76,17 +76,23 @@ TEST_SEED = 3                   # a separate run used only for testing
 CALIBRATION_SEED = 5            # run used to calibrate whole-route ranges
 
 # ---------------------------------------------------------------
-# Week 3: green corridor
+# Green corridor
 # ---------------------------------------------------------------
 LEAD_SECONDS = 10       # open this early so the queue ahead can move off
-CLEAR_SECONDS = 5       # "fixed" mode only: keep green this long after the guess
 YELLOW_SECONDS = 3      # safety yellow before forcing a change
 MAX_GREEN_SECONDS = 60  # never hold one light longer than this
 REPLAN_EVERY_SECONDS = 5  # re-predict and update windows this often
 LIGHTS_PLANNED_AHEAD = 4  # plan windows for the next 4 lights only
-CONFIDENCE = 0.9        # "ours" mode: how sure the range should be
+CONFIDENCE = 0.9        # how sure each arrival range should be
 
-AMBULANCE_EVERY_SECONDS = 300   # one new ambulance trip every 5 minutes
-AMBULANCE_MIN_TRIP_METERS = 2500
-DRAIN_SECONDS = 900             # extra time at the end so most cars finish
+# ---------------------------------------------------------------
+# Emergencies (main.py)
+# ---------------------------------------------------------------
+SCENARIO_FILE = os.path.join(DATA_FOLDER, "scenario.json")
+OUTPUT_FOLDER = os.path.join(PROJECT_FOLDER, "output")
 DEMO_SEED = 21                  # simulator run used by main.py
+PRIORITY_BY_KIND = {"cardiac": 1, "trauma": 2, "general": 3}   # 1 = most urgent
+ON_SCENE_SECONDS = 180          # time spent with the patient before leaving
+HANDOVER_SECONDS = 120          # time at the hospital before the ambulance is free
+EXTRA_WAIT_PER_PATIENT_MIN = 5  # each patient we bring makes that hospital busier
+SCENARIO_TIME_LIMIT = 2 * 3600  # stop the simulation at 10:00 am at the latest

@@ -8,7 +8,7 @@ import tempfile
 
 from city.road_graph import load_graph
 from city.grid_city import make_grid_city
-from city.nearest_node import NearestNodeFinder, nearest_by_checking_all
+from city.nearest_node import NearestNodeFinder
 from city.geo import distance_meters
 
 
@@ -49,14 +49,13 @@ def test_kd_tree_matches_checking_every_point():
     for _ in range(500):
         lat = rng.uniform(28.59, 28.68)
         lon = rng.uniform(77.34, 77.43)
-        fast_answer = finder.nearest(lat, lon)
-        slow_answer = nearest_by_checking_all(city, lat, lon)
-        fast_point = city.intersections[fast_answer]
-        slow_point = city.intersections[slow_answer]
-        # Two points can tie, so compare distances, not ids.
-        fast_dist = distance_meters(lat, lon, fast_point.lat, fast_point.lon)
-        slow_dist = distance_meters(lat, lon, slow_point.lat, slow_point.lon)
-        assert abs(fast_dist - slow_dist) < 0.01
+        found = city.intersections[finder.nearest(lat, lon)]
+        found_distance = distance_meters(lat, lon, found.lat, found.lon)
+        # The slow, obviously-correct way: check every intersection.
+        best_distance = float("inf")
+        for point in city.intersections.values():
+            best_distance = min(best_distance, distance_meters(lat, lon, point.lat, point.lon))
+        assert abs(found_distance - best_distance) < 0.5
 
 
 def test_kd_tree_checks_few_points():

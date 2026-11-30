@@ -1,109 +1,71 @@
 """
 Smart Green Corridor - terminal demo.
 
-Sends ONE ambulance across Noida in rush-hour traffic, three ways at once
-(same trip, same traffic):
-
-  ours   green lights timed from the calibrated arrival range (90% sure)
-  fixed  green lights at fixed margins around one predicted arrival time
-  none   no help: the ambulance waits at red lights like everyone else
-
-While it runs, it prints a live log for "ours": each light going yellow,
-green for the ambulance, then back to normal, and any stop at a red light.
-At the end it prints a table comparing the three.
+Plays out the emergencies in data/scenario.json on the Noida map, in
+rush-hour traffic. For every call it prints, live:
+  - which ambulance is sent (the closest free one) and the roads it takes
+  - each traffic light turning green for it, and any stop at a red light
+  - which hospital is chosen (lowest drive + waiting time) and the route there
+At the end: a summary table, and a map picture of every route
+(output/scenario_map.png).
 
 Run setup_model.py once first. Then:  python main.py
 """
 
-import multiprocessing
+import os
 
 import config
-from city.geo import distance_meters
 from city.load_map import get_city
-from simulation.corridor_run import CorridorRun, plan_ambulance_trips
-
-MODES = ["ours", "fixed", "none"]
-MODE_NAMES = {"ours": "ours (90% range)", "fixed": "fixed timing", "none": "no help"}
-DEPART_SECOND = 30 * 60   # leave at the busiest time (8:30 am)
-
-
-def the_trip(city):
-    depart, start, goal = plan_ambulance_trips(city, config.DEMO_SEED)[0]
-    return start, goal
+from dispatch.scenario import Scenario
+from dispatch.show_routes import save_map
+from signals.green_corridor import clock
+from simulation.scenario_run import ScenarioRun
 
 
-# Runs one mode. Only "ours" prints its live log.
-def run_mode(mode):
-    city = get_city()
-    start, goal = the_trip(city)
-    run = CorridorRun(city, config.DEMO_SEED, mode, config.CONFIDENCE,
-                      verbose=(mode == "ours"),
-                      ambulance_trips=[(DEPART_SECOND, start, goal)],
-                      stop_when_done=True)
-    results = run.run()
-    if len(results["ambulances"]) == 0:
-        return None
-    ambulance = results["ambulances"][0]
-    return {
-        "trip_time": ambulance.trip_time,
-        "light_wait": ambulance.light_wait_seconds,
-        "light_stops": ambulance.light_stops,
-        "lights_held": results["windows_used"],
-        "held_seconds": results["held_seconds"],
-    }
+def describe(text, value):
+    return "%-24s %s" % (text, value)
 
 
-def print_table(results):
+def print_summary(scenario):
     print()
-    print("=" * 72)
-    print("Same ambulance, same traffic:")
+    print("=" * 96)
+    print("Summary")
     print()
-    print("  %-18s %10s %22s %16s" % ("", "trip time", "waiting at red lights", "lights held"))
-    for mode in MODES:
-        result = results[mode]
-        if result is None:
-            print("  %-18s   did not arrive" % MODE_NAMES[mode])
+    print("  %-3s %-8s %-30s %-7s %-10s %-12s %-30s %s"
+          % ("#", "kind", "place", "called", "waited", "at scene", "hospital", "stops at red"))
+    for emergency in scenario.emergencies:
+        if emergency.at_hospital_at is None:
+            print("  %-3d %-8s %-30s not finished" % (emergency.number, emergency.kind, emergency.place))
             continue
-        stops = "%d stops" % result["light_stops"]
-        if result["light_stops"] == 1:
-            stops = "1 stop"
-        print("  %-18s %8d s %12d s (%s) %8d (%d s)"
-              % (MODE_NAMES[mode], result["trip_time"], result["light_wait"],
-                 stops, result["lights_held"], result["held_seconds"]))
-
-    ours = results["ours"]
-    none = results["none"]
-    if ours is not None and none is not None:
-        saved = none["trip_time"] - ours["trip_time"]
-        print()
-        print("  Green corridor saved %d s (%.1f minutes) compared with no help."
-              % (saved, saved / 60))
-        print("  (Trip times also vary with the traffic around the ambulance;")
-        print("   the red-light column shows the effect of the lights most directly.)")
-    print("=" * 72)
+        waited = (emergency.dispatched_at - emergency.call_time) / 60
+        at_scene = (emergency.at_scene_at - emergency.call_time) / 60
+        print("  %-3d %-8s %-30s %-7s %-10s %-12s %-30s %d"
+              % (emergency.number, emergency.kind, emergency.place[:30], clock(emergency.call_time)[:-3],
+                 "%.1f min" % waited, "%.1f min" % at_scene, emergency.hospital, emergency.light_stops))
+    print()
+    print("  waited   = time before an ambulance was free to go")
+    print("  at scene = time from the call until the ambulance arrived")
+    print("=" * 96)
 
 
 def main():
     city = get_city()
-    start, goal = the_trip(city)
-    a = city.intersections[start]
-    b = city.intersections[goal]
-    km = distance_meters(a.lat, a.lon, b.lat, b.lon) / 1000
-
+    scenario = Scenario(city)
     print("Smart Green Corridor")
-    print("City: %s - %d intersections, %d roads" % (city.name, city.node_count(), city.road_count()))
-    print("Ambulance trip: %.1f km in a straight line, leaving at 8:30 am (rush hour)" % km)
-    print("Running three versions of the same trip at once: ours, fixed timing, no help.")
-    print("Simulating traffic up to 8:30 am first, then the live log for 'ours' starts.")
+    print(describe("Map:", "%s, %d intersections, %d roads" % (city.name, city.node_count(), city.road_count())))
+    print(describe("Ambulances:", "%d, one at each station" % len(scenario.stations)))
+    print(describe("Hospitals:", len(scenario.hospitals)))
+    print(describe("Emergency calls:", len(scenario.emergencies)))
+    print(describe("Green lights:", "timed from the ML arrival range, %d%% sure" % (config.CONFIDENCE * 100)))
     print()
 
-    with multiprocessing.Pool(len(MODES)) as pool:
-        outputs = pool.map(run_mode, MODES)
+    run = ScenarioRun(city, scenario)
+    run.run()
+    print_summary(scenario)
 
-    results = {}
-    for index in range(len(MODES)):
-        results[MODES[index]] = outputs[index]
-    print_table(results)
+    map_file = os.path.join(config.OUTPUT_FOLDER, "scenario_map.png")
+    save_map(city, scenario, run.legs, map_file)
+    print("Map of every route saved to", map_file)
 
 
 if __name__ == "__main__":

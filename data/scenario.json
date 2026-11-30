@@ -1,0 +1,25 @@
+{
+  "note": "Fixed demo scenario for Noida. Locations are approximate (typed in by hand), and each is snapped to the nearest junction on the map. Edit this file to try other emergencies.",
+
+  "stations": [
+    {"name": "Station Sector 5",  "lat": 28.5960, "lon": 77.3200},
+    {"name": "Station Sector 15", "lat": 28.5850, "lon": 77.3150},
+    {"name": "Station Sector 52", "lat": 28.5870, "lon": 77.3620},
+    {"name": "Station Sector 63", "lat": 28.6250, "lon": 77.3800}
+  ],
+
+  "hospitals": [
+    {"name": "Fortis Hospital, Sector 62",   "lat": 28.6183, "lon": 77.3725, "treats": ["cardiac", "trauma", "general"], "wait_minutes": 8},
+    {"name": "Kailash Hospital, Sector 27",  "lat": 28.5727, "lon": 77.3262, "treats": ["cardiac", "trauma", "general"], "wait_minutes": 6},
+    {"name": "District Hospital, Sector 30", "lat": 28.5790, "lon": 77.3370, "treats": ["trauma", "general"],            "wait_minutes": 4},
+    {"name": "Metro Hospital, Sector 12",    "lat": 28.5980, "lon": 77.3330, "treats": ["cardiac", "general"],           "wait_minutes": 5}
+  ],
+
+  "emergencies": [
+    {"time": "8:30:00", "kind": "cardiac", "place": "Sector 18 market", "lat": 28.5700, "lon": 77.3260},
+    {"time": "8:30:30", "kind": "trauma",  "place": "Road accident near Sector 62", "lat": 28.6230, "lon": 77.3600},
+    {"time": "8:31:00", "kind": "general", "place": "Fall at home, Sector 50", "lat": 28.5720, "lon": 77.3650},
+    {"time": "8:31:30", "kind": "cardiac", "place": "Office, Sector 58", "lat": 28.6060, "lon": 77.3600},
+    {"time": "8:32:00", "kind": "trauma",  "place": "Bike crash, Sector 11", "lat": 28.6010, "lon": 77.3300}
+  ]
+}

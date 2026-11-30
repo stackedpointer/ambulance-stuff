@@ -12,8 +12,7 @@ import libsumo as sumo
 LIGHT_OFFSET_SEED = 12345   # fixed, so every run has the same signal plan
 
 
-# extra_options: more SUMO command-line options, e.g. ["--tripinfo-output", "file.xml"]
-def start_simulation(net_file, trips_file, seed, extra_options=None):
+def start_simulation(net_file, trips_file, seed):
     options = [
         "sumo",
         "--net-file", net_file,
@@ -25,8 +24,6 @@ def start_simulation(net_file, trips_file, seed, extra_options=None):
         "--no-step-log", "true",
         "--no-warnings", "true",
     ]
-    if extra_options is not None:
-        options = options + extra_options
     sumo.start(options)
     give_lights_random_offsets()
 

@@ -1,52 +1,163 @@
+Smart Green Corridor
+Map:                     noida, 8344 intersections, 21348 roads
+Ambulances:              4, one at each station
+Hospitals:               4
+Emergency calls:         5
+Green lights:            timed from the ML arrival range, 90% sure
 
-City: noida - 8344 intersections, 21348 roads
-Ambulance trip: 7.7 km in a straight line, leaving at 8:30 am (rush hour)
-Running three versions of the same trip at once: ours, fixed timing, no help.
-Simulating traffic up to 8:30 am first, then the live log for 'ours' starts.
+Simulating normal traffic until the first call at 8:30:00 ...
 
-8:30:00  SENT    AMB-1: A* route with 118 road pieces and 16 traffic lights (A* guess 1136 s)
-8:30:52  YELLOW  light on Vishwakarma Road -> green for AMB-1 8:30:54 to 8:31:16
-8:31:07  normal  light on Vishwakarma Road (held 15 s)
-8:31:12  YELLOW  light on Vishwakarma Road -> green for AMB-1 8:31:14 to 8:31:32
-8:31:26  normal  light on Vishwakarma Road (held 14 s)
-8:31:46  YELLOW  light on Vishwakarma Road -> green for AMB-1 8:31:48 to 8:32:04
-8:32:02  normal  light on Vishwakarma Road (held 16 s)
-8:33:06  YELLOW  light on Shaheed Captain Shashikant Sharma Marg -> green for AMB-1 8:33:08 to 8:33:27
-8:33:21  normal  light on Shaheed Captain Shashikant Sharma Marg (held 15 s)
-8:36:52  YELLOW  light on an unnamed secondary road -> green for AMB-1 8:36:54 to 8:37:18
-8:37:07  YELLOW  light on Maharaja Agrasen Marg -> green for AMB-1 8:37:09 to 8:37:38
-8:37:09  YELLOW  light on an unnamed secondary road -> green for AMB-1 8:37:11 to 8:37:46
-8:37:11  normal  light on an unnamed secondary road (held 19 s)
-8:37:27  normal  light on Maharaja Agrasen Marg (held 20 s)
-8:37:28  YELLOW  light on Maharaja Agrasen Marg -> green for AMB-1 8:37:30 to 8:37:57
-8:37:34  normal  light on an unnamed secondary road (held 25 s)
-8:37:49  normal  light on Maharaja Agrasen Marg (held 21 s)
-8:50:58  YELLOW  light on Noida Road -> green for AMB-1 8:51:00 to 8:51:29
-8:51:19  YELLOW  light on Noida Road -> green for AMB-1 8:51:21 to 8:51:49
-8:51:21  normal  light on Noida Road (held 23 s)
-8:51:25  YELLOW  light on an unnamed secondary road -> green for AMB-1 8:51:26 to 8:51:54
-8:51:32  YELLOW  light on an unnamed secondary road -> green for AMB-1 8:51:34 to 8:52:18
-8:51:33  YELLOW  light on an unnamed secondary road -> green for AMB-1 8:51:35 to 8:52:22
-8:51:40  normal  light on Noida Road (held 21 s)
-8:51:40  YELLOW  light on Khichripur Road -> green for AMB-1 8:51:41 to 8:52:22
-8:51:44  normal  light on an unnamed secondary road (held 19 s)
-8:51:48  YELLOW  light on Khichripur Road -> green for AMB-1 8:51:50 to 8:52:33
-8:51:57  normal  light on an unnamed secondary road (held 25 s)
-8:51:59  normal  light on an unnamed secondary road (held 26 s)
-8:52:00  YELLOW  light on Khichripur Road -> green for AMB-1 8:51:58 to 8:52:28
-8:52:01  normal  light on Khichripur Road (held 21 s)
-8:52:11  normal  light on Khichripur Road (held 23 s)
-8:52:16  normal  light on Khichripur Road (held 16 s)
-8:54:50  ARRIVED AMB-1: 1490 s trip, 0 s waiting at lights (0 stops)
+8:30:00  CALL 1   cardiac at Sector 18 market (priority P1)
+8:30:00  DISPATCH AMB-2 from Station Sector 15 to call 1 (about 4.1 min away)
+            route: small road 0.2 km -> Lieutenant Vijyant Thapar Marg 1.7 km -> small road 0.4 km (2.3 km)
 
-========================================================================
-Same ambulance, same traffic:
+8:30:30  CALL 2   trauma at Road accident near Sector 62 (priority P2)
+8:30:30  DISPATCH AMB-4 from Station Sector 63 to call 2 (about 5.8 min away)
+            route: small road 1.0 km -> Vishwakarma Road 0.5 km -> Sushil Marg 0.9 km -> Paramahansa Yogananda Road 0.5 km (2.9 km)
 
-                      trip time  waiting at red lights      lights held
-  ours (90% range)       1490 s              0 s (0 stops)       16 (319 s)
-  fixed timing           1584 s             14 s (1 stop)         16 (338 s)
-  no help                1570 s            156 s (8 stops)        0 (0 s)
+8:31:00  CALL 3   general at Fall at home, Sector 50 (priority P3)
+8:31:00  DISPATCH AMB-3 from Station Sector 52 to call 3 (about 4.8 min away)
+            route: Main Road Gijhor 0.6 km -> Shaheed Captain Shashikant Sharma Marg 0.2 km -> small road 1.5 km (2.3 km)
+8:31:26  YELLOW   light on Lieutenant Vijyant Thapar Marg -> green for AMB-2 8:31:28 to 8:31:45
 
-  Green corridor saved 80 s (1.3 minutes) compared with no help.
-========================================================================
+8:31:30  CALL 4   cardiac at Office, Sector 58 (priority P1)
+8:31:30  DISPATCH AMB-1 from Station Sector 5 to call 4 (about 9.5 min away)
+            route: Shaheed Captain Sameer Bhan Marg 0.4 km -> Udyog Marg 0.7 km -> small road 0.4 km -> Narmada Marg 1.1 km -> Noida 22 Main Road 1.3 km -> Bhardwaj Road 0.5 km -> small road 0.5 km -> Kapil Marg 0.3 km (5.3 km)
+8:31:41  normal   light on Lieutenant Vijyant Thapar Marg (held 15 s)
 
+8:32:00  CALL 5   trauma at Bike crash, Sector 11 (priority P2)
+            no free ambulance - call waits in the queue (1 waiting)
+8:32:08  YELLOW   light on Lieutenant Vijyant Thapar Marg -> green for AMB-2 8:32:10 to 8:32:34
+8:32:13  YELLOW   light on Lieutenant Vijyant Thapar Marg -> green for AMB-2 8:32:15 to 8:32:45
+8:32:24  normal   light on Lieutenant Vijyant Thapar Marg (held 16 s)
+8:32:27  YELLOW   light on Shaheed Captain Shashikant Sharma Marg -> green for AMB-3 8:32:29 to 8:32:55
+8:32:29  normal   light on Lieutenant Vijyant Thapar Marg (held 16 s)
+8:32:59  YELLOW   light on Lieutenant Vijyant Thapar Marg -> green for AMB-2 8:33:01 to 8:33:24
+8:33:04  YELLOW   light on Shaheed Captain Shashikant Sharma Marg -> green for AMB-3 8:33:06 to 8:33:33
+8:33:07  YELLOW   light on Lieutenant Vijyant Thapar Marg -> green for AMB-2 8:33:09 to 8:33:38
+8:33:08  normal   light on Shaheed Captain Shashikant Sharma Marg (held 41 s)
+8:33:13  YELLOW   light on Vishwakarma Road -> green for AMB-4 8:33:15 to 8:33:36
+8:33:15  normal   light on Lieutenant Vijyant Thapar Marg (held 16 s)
+8:33:18  YELLOW   light on Vishwakarma Road -> green for AMB-4 8:33:20 to 8:33:46
+8:33:19  normal   light on Shaheed Captain Shashikant Sharma Marg (held 15 s)
+8:33:24  normal   light on Lieutenant Vijyant Thapar Marg (held 17 s)
+8:33:30  normal   light on Vishwakarma Road (held 17 s)
+8:33:31  YELLOW   light on Vishwakarma Road -> green for AMB-4 8:33:33 to 8:33:59
+8:33:35  normal   light on Vishwakarma Road (held 17 s)
+8:33:48  normal   light on Vishwakarma Road (held 17 s)
+8:33:51  YELLOW   light on Vishwakarma Road -> green for AMB-4 8:33:53 to 8:34:12
+8:34:06  normal   light on Vishwakarma Road (held 15 s)
+8:35:12  AT SCENE AMB-2 reached call 1, 5.2 min after the call
+8:37:06  AT SCENE AMB-4 reached call 2, 6.6 min after the call
+8:37:18  AT SCENE AMB-3 reached call 3, 6.3 min after the call
+8:38:12  HOSPITAL choice for call 1 (cardiac):
+            Fortis Hospital, Sector 62     drive 12.9 min + wait 8.0 min = 20.9 min
+            Kailash Hospital, Sector 27    drive 2.3 min + wait 6.0 min = 8.3 min
+            Metro Hospital, Sector 12      drive 8.0 min + wait 5.0 min = 13.0 min
+            -> Kailash Hospital, Sector 27
+            route: Lieutenant Vijyant Thapar Marg 0.6 km -> small road 0.2 km -> Vinayak Road 0.2 km (1.3 km)
+8:39:23  YELLOW   light on Lieutenant Vijyant Thapar Marg -> green for AMB-2 8:39:25 to 8:39:45
+8:39:25  YELLOW   light on a secondary road -> green for AMB-2 8:39:27 to 8:39:54
+8:39:38  normal   light on Lieutenant Vijyant Thapar Marg (held 15 s)
+8:39:41  normal   light on a secondary road (held 16 s)
+8:40:06  HOSPITAL choice for call 2 (trauma):
+            Fortis Hospital, Sector 62     drive 6.3 min + wait 8.0 min = 14.3 min
+            Kailash Hospital, Sector 27    drive 15.4 min + wait 11.0 min = 26.4 min
+            District Hospital, Sector 30   drive 13.3 min + wait 4.0 min = 17.3 min
+            -> Fortis Hospital, Sector 62
+            route: Paramahansa Yogananda Road 0.5 km -> Sushil Marg 0.9 km -> Vishwakarma Road 2.2 km (3.8 km)
+8:40:18  HOSPITAL choice for call 3 (general):
+            Fortis Hospital, Sector 62     drive 12.4 min + wait 13.0 min = 25.4 min
+            Kailash Hospital, Sector 27    drive 10.7 min + wait 11.0 min = 21.7 min
+            District Hospital, Sector 30   drive 7.9 min + wait 4.0 min = 11.9 min
+            Metro Hospital, Sector 12      drive 11.4 min + wait 5.0 min = 16.4 min
+            -> District Hospital, Sector 30
+            route: small road 0.4 km -> Jain Marg 0.8 km -> City Center Marg 1.5 km -> small road 0.3 km -> Maharaja Agrasen Marg 1.3 km (4.4 km)
+8:41:04  HOSPITAL AMB-2 delivered call 1's patient to Kailash Hospital, Sector 27, 11.1 min after the call
+8:42:59  YELLOW   light on a secondary road -> green for AMB-4 8:43:01 to 8:43:26
+8:43:04  FREE     AMB-2 is free again at Kailash Hospital, Sector 27
+8:43:05  DISPATCH AMB-2 from Kailash Hospital, Sector 27 to call 5 (about 8.6 min away)
+            route: small road 0.4 km -> Tulsi Marg 0.5 km -> small road 0.6 km -> Amaltash Marg 0.4 km -> small road 2.8 km (4.7 km)
+8:43:08  AT SCENE AMB-1 reached call 4, 11.6 min after the call
+8:43:14  YELLOW   light on Vishwakarma Road -> green for AMB-4 8:43:16 to 8:43:44
+8:43:18  normal   light on a secondary road (held 19 s)
+8:43:21  YELLOW   light on Vishwakarma Road -> green for AMB-4 8:43:23 to 8:43:49
+8:43:34  normal   light on Vishwakarma Road (held 20 s)
+8:43:38  normal   light on Vishwakarma Road (held 17 s)
+8:44:33  YELLOW   light on Vishwakarma Road -> green for AMB-4 8:44:35 to 8:44:55
+8:44:34  YELLOW   light on Vishwakarma Road -> green for AMB-4 8:44:36 to 8:45:03
+8:44:48  normal   light on Vishwakarma Road (held 15 s)
+8:44:51  normal   light on Vishwakarma Road (held 17 s)
+8:45:58  YELLOW   light on Vishwakarma Road -> green for AMB-4 8:46:00 to 8:46:16
+8:46:01  YELLOW   light on Vishwakarma Road -> green for AMB-4 8:46:03 to 8:46:26
+8:46:08  HOSPITAL choice for call 4 (cardiac):
+            Fortis Hospital, Sector 62     drive 5.0 min + wait 13.0 min = 18.0 min
+            Kailash Hospital, Sector 27    drive 11.7 min + wait 11.0 min = 22.7 min
+            Metro Hospital, Sector 12      drive 7.3 min + wait 5.0 min = 12.3 min
+            -> Metro Hospital, Sector 12
+            route: Kapil Marg 0.3 km -> small road 1.1 km -> Noida 22 Main Road 1.0 km -> Vyapar Marg 0.9 km -> small road 0.2 km -> Narmada Marg 0.2 km (3.9 km)
+8:46:13  normal   light on Vishwakarma Road (held 15 s)
+8:46:17  normal   light on Vishwakarma Road (held 16 s)
+8:46:17  YELLOW   light on a secondary road -> green for AMB-2 8:46:19 to 8:46:42
+8:46:23  YELLOW   light on a secondary road -> green for AMB-3 8:46:25 to 8:46:49
+8:46:36  normal   light on a secondary road (held 19 s)
+8:46:40  YELLOW   light on Amaltash Marg -> green for AMB-2 8:46:41 to 8:46:59
+8:46:41  normal   light on a secondary road (held 18 s)
+8:46:43  YELLOW   light on Amaltash Marg -> green for AMB-2 8:46:45 to 8:47:09
+8:46:48  YELLOW   light on Maharaja Agrasen Marg -> green for AMB-3 8:46:50 to 8:47:08
+8:46:57  normal   light on Amaltash Marg (held 17 s)
+8:47:02  normal   light on Maharaja Agrasen Marg (held 14 s)
+8:47:02  normal   light on Amaltash Marg (held 19 s)
+8:47:03  YELLOW   light on Amaltash Marg -> green for AMB-2 8:47:05 to 8:47:27
+8:47:17  YELLOW   light on Maharaja Agrasen Marg -> green for AMB-3 8:47:19 to 8:47:35
+8:47:19  HOSPITAL AMB-4 delivered call 2's patient to Fortis Hospital, Sector 62, 16.8 min after the call
+8:47:22  YELLOW   light on Maharaja Agrasen Marg -> green for AMB-3 8:47:24 to 8:47:46
+8:47:23  normal   light on Amaltash Marg (held 20 s)
+8:47:23  YELLOW   light on Maharaja Agrasen Marg -> green for AMB-3 8:47:25 to 8:47:53
+8:47:29  YELLOW   light on Maharaja Agrasen Marg -> green for AMB-3 8:47:31 to 8:48:02
+8:47:32  normal   light on Maharaja Agrasen Marg (held 15 s)
+8:47:38  normal   light on Maharaja Agrasen Marg (held 16 s)
+8:47:41  normal   light on Maharaja Agrasen Marg (held 18 s)
+8:47:50  normal   light on Maharaja Agrasen Marg (held 21 s)
+8:48:49  YELLOW   light on Maharaja Agrasen Marg -> green for AMB-3 8:48:47 to 8:49:07
+8:49:00  normal   light on Maharaja Agrasen Marg (held 11 s)
+8:49:16  HOSPITAL AMB-3 delivered call 3's patient to District Hospital, Sector 30, 18.3 min after the call
+8:49:19  FREE     AMB-4 is free again at Fortis Hospital, Sector 62
+8:51:16  FREE     AMB-3 is free again at District Hospital, Sector 30
+8:51:25  YELLOW   light on a secondary road -> green for AMB-2 8:51:25 to 8:51:48
+8:51:40  normal   light on a secondary road (held 15 s)
+8:54:06  AT SCENE AMB-2 reached call 5, 22.1 min after the call
+8:56:02  HOSPITAL AMB-1 delivered call 4's patient to Metro Hospital, Sector 12, 24.5 min after the call
+8:57:06  HOSPITAL choice for call 5 (trauma):
+            Fortis Hospital, Sector 62     drive 12.9 min + wait 13.0 min = 25.9 min
+            Kailash Hospital, Sector 27    drive 9.4 min + wait 11.0 min = 20.4 min
+            District Hospital, Sector 30   drive 8.0 min + wait 9.0 min = 17.0 min
+            -> District Hospital, Sector 30
+            route: small road 2.0 km -> Amaltash Marg 0.4 km -> small road 1.1 km -> Maharaja Agrasen Marg 0.7 km (4.4 km)
+8:58:02  FREE     AMB-1 is free again at Metro Hospital, Sector 12
+8:59:30  YELLOW   light on a secondary road -> green for AMB-2 8:59:32 to 8:59:53
+8:59:44  normal   light on a secondary road (held 14 s)
+9:03:04  YELLOW   light on Amaltash Marg -> green for AMB-2 9:03:06 to 9:03:28
+9:03:12  YELLOW   light on Amaltash Marg -> green for AMB-2 9:03:14 to 9:03:38
+9:03:22  normal   light on Amaltash Marg (held 18 s)
+9:03:28  normal   light on Amaltash Marg (held 16 s)
+9:05:56  YELLOW   light on a secondary road -> green for AMB-2 9:05:58 to 9:06:21
+9:06:12  normal   light on a secondary road (held 16 s)
+9:07:09  YELLOW   light on Maharaja Agrasen Marg -> green for AMB-2 9:07:11 to 9:07:35
+9:07:26  normal   light on Maharaja Agrasen Marg (held 17 s)
+9:07:41  HOSPITAL AMB-2 delivered call 5's patient to District Hospital, Sector 30, 35.7 min after the call
+
+================================================================================================
+Summary
+
+  #   kind     place                          called  waited     at scene     hospital                       stops at red
+  1   cardiac  Sector 18 market               8:30    0.0 min    5.2 min      Kailash Hospital, Sector 27    0
+  2   trauma   Road accident near Sector 62   8:30    0.0 min    6.6 min      Fortis Hospital, Sector 62     0
+  3   general  Fall at home, Sector 50        8:31    0.0 min    6.3 min      District Hospital, Sector 30   0
+  4   cardiac  Office, Sector 58              8:31    0.0 min    11.6 min     Metro Hospital, Sector 12      0
+  5   trauma   Bike crash, Sector 11          8:32    11.1 min   22.1 min     District Hospital, Sector 30   0
+
+  waited   = time before an ambulance was free to go
+  at scene = time from the call until the ambulance arrived
+================================================================================================
+Map of every route saved to /home/user/ambulance-stuff/output/scenario_map.png

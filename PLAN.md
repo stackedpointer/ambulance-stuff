@@ -32,8 +32,9 @@ real traffic simulator.
 
 ## Scope decisions
 
-- **Terminal only.** No dashboard and no experiment scripts. `main.py` prints a
-  live log and a comparison table (ours / fixed timing / no help).
+- **Terminal only.** No dashboard and no experiment scripts. `main.py` plays out
+  a fixed emergency scenario, prints a live log and a summary, and saves a map
+  picture of the routes.
 - **Dropped:** dashboard, experiments folder, ALT landmarks, Hungarian method.
 - Dispatch uses backwards Dijkstra (already written).
 - Map: Noida from OpenStreetMap when it can be downloaded; a 20×20 grid city
@@ -55,7 +56,7 @@ real traffic simulator.
 ambulance-stuff/
 ├── README.md, PLAN.md, requirements.txt
 ├── config.py              every tunable number
-├── main.py                terminal demo: one ambulance, three ways, live log + table
+├── main.py                terminal demo: plays out data/scenario.json
 ├── setup_model.py         one-time setup: map, traffic data, model, calibration
 │
 ├── data/
@@ -70,9 +71,9 @@ ambulance-stuff/
 │                          road_watcher, car_watcher, corridor_run
 ├── ml/                    features, make_dataset, train_eta, predict_eta,
 │                          route_guesses, calibrate
-├── signals/               windows (when), green_corridor (switching lights)
-│                          + week 4: scheduler, survival
-├── dispatch/              week 4: request_queue, hospital_choice
+├── signals/               green_corridor (when + switching lights, priority at clashes)
+├── dispatch/              scenario (stations, hospitals, calls), dispatcher (queue,
+│                          closest ambulance, hospital choice), show_routes (text + map)
 ├── report/                presentation + build script
 └── tests/
 ```
@@ -87,8 +88,8 @@ ambulance-stuff/
 | KD-tree | `city/nearest_node.py` |
 | Hash maps / sets | everywhere |
 | Sorting + percentiles | `ml/calibrate.py` |
-| Priority queue (heap) | week 4: `dispatch/request_queue.py` |
-| Sorted list + binary search, greedy scheduling | week 4: `signals/scheduler.py` |
+| Priority queue (heap) | `dispatch/dispatcher.py` (waiting calls) |
+| Backwards Dijkstra (closest ambulance in one search) | `dispatch/dispatcher.py` |
 | Complexity analysis | report |
 
 ## ML used
@@ -105,5 +106,5 @@ ambulance-stuff/
 | 1 | Graph, Dijkstra, A*, KD-tree, tests — done |
 | 2 | SUMO traffic, dataset, ETA model, live range check — done |
 | 3 | Ambulance-style target, calibration, green windows, Noida map, terminal demo — done |
-| 4 | Many emergencies: request queue, dispatch, hospital choice, survival-aware clash rules |
+| 4 | Many emergencies: waiting queue, dispatch, hospital choice, priority at shared lights — done |
 | 5–6 | Report and presentation |

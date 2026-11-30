@@ -27,12 +27,6 @@ def clean_road_type(raw_type):
     return raw_type.replace("_link", "")
 
 
-def speed_for_road_type(road_type):
-    if road_type in config.SPEED_BY_ROAD_TYPE:
-        return config.SPEED_BY_ROAD_TYPE[road_type]
-    return config.DEFAULT_SPEED_KMH
-
-
 def clean_name(raw_name):
     if isinstance(raw_name, list):
         return raw_name[0]
@@ -65,17 +59,10 @@ def download_map():
     best_road = {}
     for from_id, to_id, info in osm_graph.edges(data=True):
         road_type = clean_road_type(info.get("highway"))
-        road = Road(
-            from_id, to_id,
-            info["length"],
-            speed_for_road_type(road_type),
-            road_type,
-            clean_name(info.get("name")),
-        )
+        speed = config.SPEED_BY_ROAD_TYPE.get(road_type, config.DEFAULT_SPEED_KMH)
+        road = Road(from_id, to_id, info["length"], speed, road_type, clean_name(info.get("name")))
         key = (from_id, to_id)
-        if key not in best_road:
-            best_road[key] = road
-        elif road.travel_time() < best_road[key].travel_time():
+        if key not in best_road or road.travel_time() < best_road[key].travel_time():
             best_road[key] = road
 
     for key in best_road:

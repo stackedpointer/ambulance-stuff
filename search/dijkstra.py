@@ -41,17 +41,9 @@ def dijkstra(graph, start, goal=None, backwards=False):
         if node == goal:
             break
 
-        if backwards:
-            roads = graph.roads_into(node)
-        else:
-            roads = graph.roads_from(node)
-
+        roads = graph.roads_into(node) if backwards else graph.roads_from(node)
         for road in roads:
-            if backwards:
-                neighbour = road.from_id
-            else:
-                neighbour = road.to_id
-
+            neighbour = road.from_id if backwards else road.to_id
             new_time = time_so_far + road.travel_time()
             if neighbour not in result.best_time or new_time < result.best_time[neighbour]:
                 result.best_time[neighbour] = new_time

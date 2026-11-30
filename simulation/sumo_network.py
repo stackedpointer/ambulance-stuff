@@ -29,9 +29,7 @@ def node_name(node_id):
 
 
 def lanes_for(road):
-    if road.road_type in ["motorway", "trunk", "primary"]:
-        return 2
-    return 1
+    return 2 if road.road_type in ["motorway", "trunk", "primary"] else 1
 
 
 # Returns the set of intersection ids that get a traffic light.
@@ -70,19 +68,13 @@ def network_folder(graph):
 
 
 def write_node_file(graph, file_path, signal_nodes):
-    first_id = graph.all_node_ids()[0]
-    origin_lat = graph.intersections[first_id].lat
-    origin_lon = graph.intersections[first_id].lon
-
+    first = graph.intersections[graph.all_node_ids()[0]]
     with open(file_path, "w") as f:
         f.write("<nodes>\n")
         for node_id in graph.intersections:
             point = graph.intersections[node_id]
-            x, y = to_flat_xy(point.lat, point.lon, origin_lat, origin_lon)
-            if node_id in signal_nodes:
-                kind = "traffic_light"
-            else:
-                kind = "priority"
+            x, y = to_flat_xy(point.lat, point.lon, first.lat, first.lon)
+            kind = "traffic_light" if node_id in signal_nodes else "priority"
             f.write('  <node id="%s" x="%.2f" y="%.2f" type="%s"/>\n'
                     % (node_name(node_id), x, y, kind))
         f.write("</nodes>\n")

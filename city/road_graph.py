@@ -78,10 +78,6 @@ class RoadGraph:
     def all_node_ids(self):
         return list(self.intersections.keys())
 
-    # Fastest speed on any road. A* needs this for its heuristic.
-    def max_speed_kmh(self):
-        return self.fastest_kmh
-
     # ------------------------------------------------------------
     # Saving and loading, so we download the map only once.
     # ------------------------------------------------------------
@@ -92,10 +88,8 @@ class RoadGraph:
             data["intersections"].append([point.id, point.lat, point.lon])
         for node_id in self.roads_out:
             for road in self.roads_out[node_id]:
-                data["roads"].append([
-                    road.from_id, road.to_id, round(road.length_m, 2),
-                    road.speed_kmh, road.road_type, road.name,
-                ])
+                data["roads"].append([road.from_id, road.to_id, round(road.length_m, 2),
+                                      road.speed_kmh, road.road_type, road.name])
         with open(file_path, "w") as f:
             json.dump(data, f)
 
@@ -109,6 +103,5 @@ def load_graph(file_path):
     for item in data["intersections"]:
         graph.add_intersection(item[0], item[1], item[2])
     for item in data["roads"]:
-        road = Road(item[0], item[1], item[2], item[3], item[4], item[5])
-        graph.add_road(road)
+        graph.add_road(Road(item[0], item[1], item[2], item[3], item[4], item[5]))
     return graph

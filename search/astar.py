@@ -27,7 +27,7 @@ def guess_time_left(graph, node, goal, fastest_m_per_s):
 # Fastest route from start to goal.
 # Returns (travel time, path, nodes expanded).
 def astar(graph, start, goal):
-    fastest_m_per_s = graph.max_speed_kmh() / 3.6
+    fastest_m_per_s = graph.fastest_kmh / 3.6
 
     best_time = {start: 0}   # real time from start
     parent = {}
