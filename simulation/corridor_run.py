@@ -151,16 +151,24 @@ class CorridorRun:
         if fraction_left < 0:
             fraction_left = 0
 
+        # Only the next few lights matter now (later ones are re-planned
+        # as the ambulance gets closer), so predict only up to them.
+        lights_ahead = []
+        for route_index, light, incoming_edge in ambulance.signals:
+            if route_index >= ambulance.index and len(lights_ahead) < config.LIGHTS_PLANNED_AHEAD:
+                lights_ahead.append((route_index, light, incoming_edge))
+        if len(lights_ahead) == 0:
+            return
+        last_index = lights_ahead[-1][0]
+
         snapshot = road_watcher.latest()
         route_input = []
-        for upcoming in ambulance.edges[ambulance.index:]:
+        for upcoming in ambulance.edges[ambulance.index:last_index + 1]:
             road = self.roads[upcoming]
             route_input.append((road, road.to_id in self.signal_nodes, snapshot[upcoming]))
         guesses = self.model.predict_route(route_input, now, fraction_left)
 
-        for route_index, light, incoming_edge in ambulance.signals:
-            if route_index < ambulance.index:
-                continue
+        for route_index, light, incoming_edge in lights_ahead:
             guess = guesses[route_index - ambulance.index]
             low, high = self.calibrator.calibrated_range(guess, self.confidence)
             start, end = plan_window(self.mode, now, guess["mid"], low, high)

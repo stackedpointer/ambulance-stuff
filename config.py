@@ -63,7 +63,7 @@ SIGNAL_CYCLE_SECONDS = 60       # normal traffic-light cycle length
 # Starts quiet, builds to a rush hour, then eases off.
 TRAFFIC_PROFILE = [(0, 0.4), (15, 0.7), (30, 1.0), (60, 0.6)]
 # Cars per hour at the peak, for every km of (one-way) road in the map.
-PEAK_CARS_PER_HOUR_PER_ROAD_KM = 7
+PEAK_CARS_PER_HOUR_PER_ROAD_KM = 5
 MIN_TRIP_METERS = 1000          # ignore very short trips
 
 # ---------------------------------------------------------------
@@ -89,6 +89,7 @@ CLEAR_SECONDS = 5       # "fixed" mode only: keep green this long after the gues
 YELLOW_SECONDS = 3      # safety yellow before forcing a change
 MAX_GREEN_SECONDS = 60  # never hold one light longer than this
 REPLAN_EVERY_SECONDS = 5  # re-predict and update windows this often
+LIGHTS_PLANNED_AHEAD = 4  # plan windows for the next 4 lights only
 CONFIDENCE = 0.9        # "ours" mode: how sure the range should be
 
 AMBULANCE_EVERY_SECONDS = 300   # one new ambulance trip every 5 minutes

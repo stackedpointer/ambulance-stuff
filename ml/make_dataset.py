@@ -14,6 +14,7 @@ Run:  python -m ml.make_dataset
 """
 
 import csv
+import multiprocessing
 import os
 
 import libsumo as sumo
@@ -86,12 +87,17 @@ def record_one_run(graph, seed):
     return file_path
 
 
+def record_seed(seed):
+    print("Recording simulator run with seed", seed, flush=True)
+    return record_one_run(get_city(), seed)
+
+
 def main():
-    city = get_city()
     seeds = config.TRAIN_SEEDS + [config.TEST_SEED]
-    for seed in seeds:
-        print("Recording simulator run with seed", seed)
-        record_one_run(city, seed)
+    build_network(get_city())   # build once, before the runs start together
+    # The runs are independent, so record them at the same time.
+    with multiprocessing.Pool(len(seeds)) as pool:
+        pool.map(record_seed, seeds)
 
 
 if __name__ == "__main__":
