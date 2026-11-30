@@ -201,7 +201,8 @@ class CorridorRun:
         net_file = build_network(self.city)
         trips_file = write_trips(self.city, self.seed)
         folder = network_folder(self.city)
-        tripinfo_file = os.path.join(folder, "tripinfo_%s_%d.xml" % (self.mode, self.seed))
+        run_name = "%s%d_seed%d" % (self.mode, int(self.confidence * 100), self.seed)
+        tripinfo_file = os.path.join(folder, "tripinfo_" + run_name + ".xml")
         road_watcher = RoadWatcher(list(self.roads.keys()))
         if self.ambulance_trips is None:
             pending = plan_ambulance_trips(self.city, self.seed)

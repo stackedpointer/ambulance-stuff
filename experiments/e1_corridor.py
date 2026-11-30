@@ -24,6 +24,7 @@ by choosing how sure to be.
 Run:  python -m experiments.e1_corridor
 """
 
+import multiprocessing
 import os
 
 import config
@@ -45,15 +46,34 @@ def average(numbers):
     return sum(numbers) / len(numbers)
 
 
+PARALLEL_RUNS = 4   # simulations at the same time (one per CPU core)
+
+
+# Runs one (setting, seed) simulation. Used by the worker processes.
+def run_one(job):
+    label, mode, confidence, seed = job
+    city = get_city()
+    print("Running %-9s seed %d ..." % (label, seed), flush=True)
+    return CorridorRun(city, seed, mode, confidence).run()
+
+
 def run_all(city):
-    # results[label] = list of run results (one per seed)
-    results = {}
+    jobs = []
     for label, mode, confidence in SETTINGS:
-        results[label] = []
         for seed in config.CORRIDOR_SEEDS:
-            print("Running %-9s seed %d ..." % (label, seed))
-            run = CorridorRun(city, seed, mode, confidence)
-            results[label].append(run.run())
+            jobs.append((label, mode, confidence, seed))
+
+    # Each simulation is independent, so run several at once.
+    with multiprocessing.Pool(PARALLEL_RUNS) as pool:
+        outputs = pool.map(run_one, jobs)
+
+    # results[label] = list of run results, one per seed, in seed order
+    results = {}
+    for index in range(len(jobs)):
+        label = jobs[index][0]
+        if label not in results:
+            results[label] = []
+        results[label].append(outputs[index])
     return results
 
 

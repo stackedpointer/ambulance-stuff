@@ -64,8 +64,8 @@ def summarise(pairs, calibrator, city):
 
 def main():
     city = get_city()
-    calibrator = load_calibrator(city)
     pairs = collect(city, config.CHECK_SEED)
+    calibrator = load_calibrator(city)
     text = summarise(pairs, calibrator, city)
     print()
     print(text)
