@@ -268,7 +268,7 @@ objectives = [
     ("Realistic traffic", "Simulate city traffic and 276 traffic lights in SUMO, with a morning rush hour."),
     ("Arrival-time ranges", "Train an ML model that predicts a range (\"42–58 s\") for each light, not one number."),
     ("Honest confidence", "Calibrate the ranges so that \"90% sure\" really means right 90% of the time."),
-    ("Terminal demo", "Show the same ambulance with our lights, fixed timing and no help, side by side."),
+    ("Full emergency response", "Several calls at once: closest ambulance, green lights, best hospital, routes shown."),
 ]
 for index in range(len(objectives)):
     y = 1.35 + index * 1.0
@@ -288,20 +288,20 @@ delete_shape(shape_named(s, "TextBox 11"))
 steps = [
     ("1. Map", "OpenStreetMap → road graph"),
     ("2. Traffic", "SUMO simulates cars and lights"),
-    ("3. Data", "Record how long every road took"),
-    ("4. ML model", "Low / middle / high time per road"),
-    ("5. Calibrate", "Make route ranges honest"),
-    ("6. Green windows", "Switch lights for the ambulance"),
+    ("3. ML model", "Low / middle / high time per road"),
+    ("4. Calibrate", "Make route ranges honest"),
+    ("5. Dispatch", "Closest ambulance, best hospital"),
+    ("6. Green lights", "Switch lights for each ambulance"),
 ]
 box_w = 1.78
 gap = 0.33
 for index in range(len(steps)):
     x = 0.45 + index * (box_w + gap)
-    shape = card(s, x, 1.4, box_w, 1.35, MAROON if index in [3, 4, 5] else GREY_DARK)
+    shape = card(s, x, 1.4, box_w, 1.35, MAROON if index in [2, 3, 4, 5] else GREY_DARK)
     card_text(shape, [[(steps[index][0], True)], steps[index][1]], size=13)
     if index < len(steps) - 1:
         arrow(s, x + box_w + 0.02, 1.92, w=0.28, h=0.3)
-text_box(s, 0.45, 2.85, 12.4, 0.4, [[("Steps 4–6 (maroon) are the new part. Every 5 seconds the system re-predicts and updates the windows.", False)]],
+text_box(s, 0.45, 2.85, 12.4, 0.4, [[("Steps 3–6 (maroon) are new since v1. While an ambulance drives, it is re-predicted every 5 s and its next 4 lights are updated.", False)]],
          size=13, bullets=False, color=GREY_MID)
 
 left = card(s, 0.45, 3.4, 6.05, 2.9, GREY_LIGHT)
@@ -339,11 +339,12 @@ columns = [
         [("Dijkstra + min-heap", True), (" — also run backwards", False)],
         [("A*", True), (" — straight-line heuristic", False)],
         [("KD-tree", True), (" — GPS → nearest junction", False)],
-        [("Hash maps, sorting, percentiles", True), (" — calibration", False)],
+        [("Heap", True), (" — waiting calls, most urgent first", False)],
+        [("Hash maps, sorting", True), (" — lookups, calibration", False)],
     ]),
     ("Hardware", [
         [("No hardware needed", True), (" — fully simulation-based", False)],
-        [("Any 4-core computer", True), (" — 3 versions of the trip run at once", False)],
+        [("Any laptop", True), (" — the demo runs in about 5 minutes", False)],
         [("Terminal interface", True), (" — live log of each light and ambulance", False)],
     ]),
 ]
@@ -374,8 +375,8 @@ table(s, 0.45, 3.0, 12.4, [
     ["Traffic", "1.5 h from 8:00 am: quiet → rush hour → easing; peak about 7,900 cars per hour"],
     ["Model input", "Road length, speed limit, lanes, type, signal at end, time of day, lookahead, cars / speed / stopped cars on the road"],
     ["Separate runs", "2 for training · 1 for testing · 1 for calibration · 1 for the demo (never seen before)"],
-    ["Demo (main.py)", "One ambulance, 7.7 km across Noida at 8:30 am: ours (90%) · fixed timing (−10 s / +5 s) · no help"],
-    ["Printed", "Live log of every light, then trip time, seconds waiting at red lights, lights held"],
+    ["Scenario (main.py)", "4 ambulance stations, 4 hospitals, 5 emergency calls from 8:30 to 8:32 am (data/scenario.json)"],
+    ["Output", "Live log (calls, dispatch, routes, lights, hospital choice), a summary table, and a map of every route"],
 ], col_widths=[2.4, 10.0], size=14, header_size=15, row_h=0.55)
 
 # ------------------------------------------------------------------
@@ -427,57 +428,64 @@ text_box(s, 4.0, 6.05, 8.85, 0.4, ["Checked live on a simulator run the model ne
          size=12, bullets=False, color=GREY_MID)
 
 # ------------------------------------------------------------------
-# Slide 10: results 2 - terminal demo on Noida
+# Slide 10: results 2 - emergency scenario on Noida
 # ------------------------------------------------------------------
 s = slides[9]
-set_title(s, "Results: Terminal Demo on the Noida Map")
+set_title(s, "Results: Emergency Scenario on the Noida Map")
 delete_shape(shape_named(s, "TextBox 11"))
-text_box(s, 0.5, 1.3, 12.3, 0.5, [[("Same ambulance, same rush-hour traffic: 7.7 km across Noida at 8:30 am, 118 road pieces, 16 traffic lights", True)]],
+text_box(s, 0.5, 1.3, 12.3, 0.5, [[("5 calls in 2 minutes during rush hour, 4 ambulances: python main.py (about 5 minutes)", True)]],
          size=16, bullets=False, color=MAROON)
-table(s, 0.5, 1.9, 8.0, [
-    ["", "Trip time", "Waiting at red lights", "Lights held"],
-    ["Ours (90% range)", "1,490 s", "0 s (0 stops)", "16 (319 s)"],
-    ["Fixed timing", "1,584 s", "14 s (1 stop)", "16 (338 s)"],
-    ["No help", "1,570 s", "156 s (8 stops)", "0"],
-], col_widths=[2.3, 1.6, 2.3, 1.8], size=15, header_size=15, row_h=0.6)
-s.shapes[-1].table.cell(1, 0).text_frame.paragraphs[0].runs[0].font.color.rgb = MAROON
-text_box(s, 0.5, 4.5, 8.0, 1.8, [
-    [("Ours: ", True), ("no stops at red lights, and the shortest trip.", False)],
-    [("Fixed timing ", True), ("missed one light: the green came at the wrong moment.", False)],
-    [("Trip times also vary with the traffic around the ambulance; ", True), ("the red-light column shows the effect of the lights most directly.", False)],
-], size=14, space_after=6)
-card(s, 8.9, 1.9, 3.95, 4.4, MAROON_LIGHT)
-stat(s, 9.15, 2.1, 3.5, "156 s → 0 s", "waiting at red lights, no help vs ours")
-stat(s, 9.15, 3.6, 3.5, "80 s", "shorter trip than no help (1.3 minutes)")
-text_box(s, 9.15, 5.05, 3.5, 1.1, ["Shown by: python main.py (about 4 minutes)"], size=13, bullets=False, color=GREY_DARK)
+table(s, 0.5, 1.85, 8.6, [
+    ["#", "Emergency", "Waited", "At scene", "Hospital", "Red stops"],
+    ["1", "Cardiac, Sector 18", "0 min", "5.2 min", "Kailash", "0"],
+    ["2", "Trauma, Sector 62", "0 min", "6.6 min", "Fortis", "0"],
+    ["3", "General, Sector 50", "0 min", "6.3 min", "District", "0"],
+    ["4", "Cardiac, Sector 58", "0 min", "11.6 min", "Metro", "0"],
+    ["5", "Trauma, Sector 11", "11.1 min", "22.1 min", "District", "0"],
+], col_widths=[0.5, 2.6, 1.2, 1.3, 1.6, 1.4], size=14, header_size=14, row_h=0.5)
+text_box(s, 0.5, 5.05, 8.6, 1.3, [
+    [("Waited: ", True), ("all 4 ambulances were busy when call 5 came in; AMB-2 took it after dropping patient 1.", False)],
+    [("Hospital: ", True), ("drive + waiting time, e.g. call 1: Kailash 8.3 min beats Metro 13.0 and Fortis 20.9.", False)],
+], size=13, space_after=4)
+card(s, 9.45, 1.85, 3.4, 4.45, MAROON_LIGHT)
+stat(s, 9.7, 2.0, 3.0, "0", "stops at red lights over all 10 drives")
+stat(s, 9.7, 3.45, 3.0, "5–12 min", "call to scene for the first 4 calls")
+stat(s, 9.7, 4.9, 3.0, "5 / 5", "patients delivered to a hospital")
 
 # ------------------------------------------------------------------
-# Slide 11: results 3 - sample terminal output
+# Slide 11: results 3 - terminal output and route map
 # ------------------------------------------------------------------
 s = slides[10]
-set_title(s, "Results: Sample Terminal Output")
+set_title(s, "Results: Terminal Output and Route Map")
 delete_shape(shape_named(s, "TextBox 11"))
-terminal = card(s, 0.5, 1.3, 12.3, 5.0, RGBColor(0x1E, 0x1E, 0x1E))
+s.shapes.add_picture(os.path.join(REPO, "report", "scenario_map.png"), Inches(0.45), Inches(1.25), height=Inches(5.1))
+terminal = card(s, 6.15, 1.3, 6.7, 5.0, RGBColor(0x1E, 0x1E, 0x1E))
 terminal.adjustments[0] = 0.03
 log_lines = [
     "$ python main.py",
-    "City: noida - 8344 intersections, 21348 roads",
-    "Ambulance trip: 7.7 km in a straight line, leaving at 8:30 am (rush hour)",
-    "8:30:00  SENT    AMB-1: A* route with 118 road pieces and 16 traffic lights",
-    "8:30:52  YELLOW  light on Vishwakarma Road -> green for AMB-1 8:30:54 to 8:31:16",
-    "8:31:07  normal  light on Vishwakarma Road (held 15 s)",
-    "8:37:07  YELLOW  light on Maharaja Agrasen Marg -> green for AMB-1 8:37:09 to 8:37:38",
-    "8:37:27  normal  light on Maharaja Agrasen Marg (held 20 s)",
-    "   ...",
-    "8:54:50  ARRIVED AMB-1: 1490 s trip, 0 s waiting at lights (0 stops)",
-    "",
-    "Same ambulance, same traffic:",
-    "                     trip time   waiting at red lights   lights held",
-    "  ours (90% range)     1490 s        0 s (0 stops)       16 (319 s)",
-    "  fixed timing         1584 s       14 s (1 stop)        16 (338 s)",
-    "  no help              1570 s      156 s (8 stops)        0 (0 s)",
+    "8:30:00  CALL 1   cardiac at Sector 18 market (P1)",
+    "8:30:00  DISPATCH AMB-2 from Station Sector 15",
+    "         to call 1 (about 4.1 min away)",
+    "   route: Lt Vijyant Thapar Marg 1.7 km ->",
+    "          small road 0.4 km (2.3 km)",
+    "8:33:51  YELLOW   light on Vishwakarma Road ->",
+    "         green for AMB-4 8:33:53 to 8:34:12",
+    "8:34:06  normal   light on Vishwakarma Road",
+    "8:35:12  AT SCENE AMB-2 reached call 1, 5.2 min",
+    "8:38:12  HOSPITAL choice for call 1 (cardiac):",
+    "   Fortis   drive 12.9 + wait 8.0 = 20.9 min",
+    "   Kailash  drive  2.3 + wait 6.0 =  8.3 min",
+    "   Metro    drive  8.0 + wait 5.0 = 13.0 min",
+    "   -> Kailash Hospital, Sector 27",
+    "8:43:05  DISPATCH AMB-2 from Kailash Hospital",
+    "         to call 5 (waited 11.1 min)",
+    "...",
+    "Summary   at scene  hospital   stops at red",
+    "  1 cardiac  5.2 min  Kailash   0",
+    "  2 trauma   6.6 min  Fortis    0",
+    "  5 trauma  22.1 min  District  0",
 ]
-box = s.shapes.add_textbox(Inches(0.75), Inches(1.45), Inches(11.8), Inches(4.7))
+box = s.shapes.add_textbox(Inches(6.3), Inches(1.4), Inches(6.45), Inches(4.8))
 frame = box.text_frame
 frame.word_wrap = True
 first = True
@@ -487,11 +495,11 @@ for line in log_lines:
     color = RGBColor(0xE6, 0xE6, 0xE6)
     if "YELLOW" in line:
         color = RGBColor(0xF2, 0xC1, 0x4E)
-    elif "ARRIVED" in line or line.startswith("  ours"):
+    elif "CALL" in line or "-> Kailash" in line or line.startswith("Summary"):
         color = RGBColor(0x7E, 0xD9, 0x8F)
     elif line.startswith("$"):
         color = RGBColor(0x9C, 0xC8, 0xFF)
-    add_runs(paragraph, line if line else " ", 13, color, font="Courier New")
+    add_runs(paragraph, line, 12, color, font="Courier New")
 
 # ------------------------------------------------------------------
 # Slide 12: challenges
@@ -529,17 +537,18 @@ sections = [
         "Real-map routing: graph, Dijkstra, A*, KD-tree",
         "SUMO traffic with 276 lights and a rush hour",
         "ML arrival ranges + calibration (honest at 80% and 90%)",
-        "Green corridor + terminal demo (python main.py)",
+        "Green corridor + dispatch: queue, closest ambulance, hospital choice",
     ]),
     ("Outcome so far", [
-        "Noida demo: 156 s at red lights → 0 s",
-        "Trip 1,570 s → 1,490 s (80 s faster)",
+        "5 emergencies handled, 0 stops at red lights",
+        "Hospitals chosen by drive + waiting time",
+        "Routes shown in the terminal and on a map",
         "Ranges hit their target on unseen runs",
     ]),
     ("Before final evaluation", [
-        "Many emergencies at once: waiting queue, dispatch",
-        "Survival-aware priority at shared lights",
-        "Hospital choice by time to treatment",
+        "Survival-aware priority (beyond P1 / P2 / P3)",
+        "Ambulances driving back to their stations",
+        "More scenarios to test priority at shared lights",
         "Final report",
     ]),
     ("Improvements planned", [

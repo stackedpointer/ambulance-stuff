@@ -54,7 +54,7 @@ def mark(axis, city, node, marker, color, text, size):
     point = city.intersections[node]
     axis.plot(point.lon, point.lat, marker, color=color, markersize=size, markeredgecolor="black", zorder=5)
     axis.annotate(text, (point.lon, point.lat), textcoords="offset points",
-                  xytext=(7, 6), fontsize=9, weight="bold", zorder=6)
+                  xytext=(8, 6), fontsize=13, weight="bold", zorder=6)
 
 
 def save_map(city, scenario, legs, file_path):
@@ -63,7 +63,7 @@ def save_map(city, scenario, legs, file_path):
     import matplotlib.pyplot as plt
     from matplotlib.collections import LineCollection
 
-    figure, axis = plt.subplots(figsize=(12, 11))
+    figure, axis = plt.subplots(figsize=(11, 11))
 
     # Every road, thin and grey.
     lines = []
@@ -88,7 +88,7 @@ def save_map(city, scenario, legs, file_path):
             ys.append(city.intersections[node].lat)
         style = "-" if leg == "scene" else "--"
         label = "%s, emergency %d, to %s" % (ambulance_name, emergency_number, leg)
-        axis.plot(xs, ys, style, color=color, linewidth=2.6, label=label)
+        axis.plot(xs, ys, style, color=color, linewidth=3.2, label=label)
 
     for name, node in scenario.stations:
         mark(axis, city, node, "s", "#5dade2", name.replace("Station ", "Stn "), 10)
@@ -97,13 +97,29 @@ def save_map(city, scenario, legs, file_path):
     for emergency in scenario.emergencies:
         mark(axis, city, emergency.node, "*", "#f4d03f", "%d: %s" % (emergency.number, emergency.kind), 17)
 
+    # Zoom in on where things happen: every route, station, hospital and emergency.
+    lats = []
+    lons = []
+    important = []
+    for name, node in scenario.stations:
+        important.append(node)
+    for hospital in scenario.hospitals:
+        important.append(hospital.node)
+    for emergency in scenario.emergencies:
+        important.append(emergency.node)
+    for ambulance_name, emergency_number, leg, path in legs:
+        important.extend(path)
+    for node in important:
+        lats.append(city.intersections[node].lat)
+        lons.append(city.intersections[node].lon)
+    axis.set_xlim(min(lons) - 0.004, max(lons) + 0.012)
+    axis.set_ylim(min(lats) - 0.004, max(lats) + 0.004)
     axis.set_aspect(1 / 0.878)   # 1 degree of longitude is ~0.878 degrees of latitude here
-    axis.autoscale()
     axis.set_xticks([])
     axis.set_yticks([])
-    axis.set_title("Ambulance routes (solid = to scene, dashed = to hospital)\n"
-                   "squares = stations, crosses = hospitals, stars = emergencies", fontsize=12)
-    axis.legend(loc="lower right", fontsize=8)
+    axis.set_title("Ambulance routes: solid = to scene, dashed = to hospital\n"
+                   "squares = stations, crosses = hospitals, stars = emergencies", fontsize=14)
+    axis.legend(loc="upper left", fontsize=9)
     figure.tight_layout()
     os.makedirs(os.path.dirname(file_path), exist_ok=True)
     figure.savefig(file_path, dpi=110)
