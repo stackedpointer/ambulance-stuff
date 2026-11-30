@@ -62,8 +62,8 @@ SIGNAL_CYCLE_SECONDS = 60       # normal traffic-light cycle length
 # How busy the roads are over time: (minute, share of the peak).
 # Starts quiet, builds to a rush hour, then eases off.
 TRAFFIC_PROFILE = [(0, 0.4), (15, 0.7), (30, 1.0), (60, 0.6)]
-# Cars per hour at the peak, for every 100 intersections in the map.
-PEAK_CARS_PER_HOUR_PER_100_NODES = 1100
+# Cars per hour at the peak, for every km of (one-way) road in the map.
+PEAK_CARS_PER_HOUR_PER_ROAD_KM = 7
 MIN_TRIP_METERS = 1000          # ignore very short trips
 
 # ---------------------------------------------------------------
@@ -79,3 +79,19 @@ HIGH_QUANTILE = 0.9             # the "slow" end of the range
 TRAIN_SEEDS = [1, 2]            # simulator runs used for training
 TEST_SEED = 3                   # a separate run used only for testing
 CHECK_SEED = 4                  # run used for the live route check
+CALIBRATION_SEED = 5            # run used to calibrate whole-route ranges
+
+# ---------------------------------------------------------------
+# Week 3: green corridor
+# ---------------------------------------------------------------
+LEAD_SECONDS = 10       # open this early so the queue ahead can move off
+CLEAR_SECONDS = 5       # "fixed" mode only: keep green this long after the guess
+YELLOW_SECONDS = 3      # safety yellow before forcing a change
+MAX_GREEN_SECONDS = 60  # never hold one light longer than this
+REPLAN_EVERY_SECONDS = 5  # re-predict and update windows this often
+CONFIDENCE = 0.9        # "ours" mode: how sure the range should be
+
+AMBULANCE_EVERY_SECONDS = 300   # one new ambulance trip every 5 minutes
+AMBULANCE_MIN_TRIP_METERS = 2500
+DRAIN_SECONDS = 900             # extra time at the end so most cars finish
+CORRIDOR_SEEDS = [11, 12]       # simulator runs for the corridor experiment

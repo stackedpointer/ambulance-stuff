@@ -44,9 +44,11 @@ class EtaModel:
 
     # roads: list of (road, ends_at_signal, snapshot_entry) in driving order.
     # now: current simulation second.
+    # first_fraction: how much of the FIRST road is still left (1.0 = all of it),
+    # for an ambulance that is part-way along its current road.
     # Returns one dict per road with the range of "seconds from now until
     # the end of this road", using both ways of adding up widths.
-    def predict_route(self, roads, now):
+    def predict_route(self, roads, now, first_fraction=1.0):
         results = []
         total_mid = 0.0
         sum_low_widths = 0.0      # for the "add up" way
@@ -60,6 +62,10 @@ class EtaModel:
             lookahead = total_mid
             low, mid, high = self.predict_road(road, ends_at_signal, snapshot_entry,
                                                lookahead, now + lookahead)
+            if len(results) == 0:
+                low = low * first_fraction
+                mid = mid * first_fraction
+                high = high * first_fraction
             total_mid = total_mid + mid
             sum_low_widths = sum_low_widths + (mid - low)
             sum_high_widths = sum_high_widths + (high - mid)

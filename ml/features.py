@@ -8,8 +8,11 @@ Everything here can be known BEFORE the ambulance reaches the road:
   - what the road looked like at the last snapshot
     (how many cars, their average speed, how many were stopped)
 
-The answer the model learns ("target") is how many seconds the road
-really took, including any wait at the traffic light at the end.
+The answer the model learns ("target") is the AMBULANCE-STYLE time:
+how long the road took, minus the time spent stopped if the road ends
+at a traffic light. An ambulance with a green corridor doesn't wait at
+the red, so this is the time we need to predict for it. (On roads
+without a light, any stopping is real traffic and stays in.)
 """
 
 import config
@@ -34,6 +37,13 @@ ROAD_TYPE_CODES = {
     "tertiary": 4, "residential": 5, "unclassified": 6,
     "living_street": 7, "service": 8,
 }
+
+
+# The time the model learns for one finished road.
+def ambulance_style_time(time_on_road, stopped_seconds, ends_at_signal):
+    if ends_at_signal:
+        return time_on_road - stopped_seconds
+    return time_on_road
 
 
 def road_type_code(road_type):

@@ -72,7 +72,7 @@ def mean_abs_error(guess, real):
 
 
 def report(test, low, mid, high, results_file):
-    real = list(test["travel_time_s"])
+    real = list(test["target_s"])
     free_flow = list(test["free_flow_s"])
 
     lines = []
@@ -128,7 +128,7 @@ def main():
     ]
     for name, quantile in names_and_quantiles:
         print("Training", name, "model...")
-        model = train_one(train[FEATURE_NAMES], train["travel_time_s"], quantile)
+        model = train_one(train[FEATURE_NAMES], train["target_s"], quantile)
         model.save_model(os.path.join(folder, "eta_" + name + ".txt"))
         predictions[name] = list(model.predict(test[FEATURE_NAMES]))
 

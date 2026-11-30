@@ -19,7 +19,7 @@ def test_edge_lookup_has_every_road():
     assert road.from_id == 0 and road.to_id == 1
 
 
-def test_signals_only_where_main_roads_cross_or_join():
+def test_signals_only_where_main_roads_meet():
     city = make_grid_city(9)
     signals = find_signal_nodes(city)
     # Corner (0,0) has only 2 neighbours: no light.

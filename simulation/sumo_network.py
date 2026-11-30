@@ -7,7 +7,8 @@ So the simulator always uses exactly the same roads as our own code.
 
 Traffic lights: SUMO needs to know which junctions have them. OSM data
 in India rarely says so, so we use a simple rule: a junction gets a light
-if 3 or more different roads meet there and at least one is a main road.
+if main roads (secondary or bigger) come in from 3 or more directions.
+On the Noida map this gives about 280 lights.
 """
 
 import os
@@ -16,7 +17,7 @@ import subprocess
 import config
 from city.geo import to_flat_xy
 
-MAIN_ROAD_TYPES = ["motorway", "trunk", "primary", "secondary", "tertiary"]
+MAIN_ROAD_TYPES = ["motorway", "trunk", "primary", "secondary"]
 
 
 def edge_id(from_id, to_id):
@@ -37,19 +38,15 @@ def lanes_for(road):
 def find_signal_nodes(graph):
     signal_nodes = set()
     for node_id in graph.intersections:
-        neighbours = set()
-        has_main_road = False
-
+        main_neighbours = set()
         for road in graph.roads_from(node_id):
-            neighbours.add(road.to_id)
             if road.road_type in MAIN_ROAD_TYPES:
-                has_main_road = True
+                main_neighbours.add(road.to_id)
         for road in graph.roads_into(node_id):
-            neighbours.add(road.from_id)
             if road.road_type in MAIN_ROAD_TYPES:
-                has_main_road = True
+                main_neighbours.add(road.from_id)
 
-        if len(neighbours) >= 3 and has_main_road:
+        if len(main_neighbours) >= 3:
             signal_nodes.add(node_id)
     return signal_nodes
 

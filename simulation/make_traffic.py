@@ -41,11 +41,13 @@ def pick_trip(graph, all_roads, rng):
 def write_trips(graph, seed):
     rng = random.Random(seed)
     all_roads = []
+    road_km = 0.0
     for node_id in graph.roads_out:
         for road in graph.roads_out[node_id]:
             all_roads.append(road)
+            road_km = road_km + road.length_m / 1000
 
-    peak_per_hour = config.PEAK_CARS_PER_HOUR_PER_100_NODES * graph.node_count() / 100
+    peak_per_hour = config.PEAK_CARS_PER_HOUR_PER_ROAD_KM * road_km
     file_path = os.path.join(network_folder(graph), "trips_seed%d.rou.xml" % seed)
 
     with open(file_path, "w") as f:

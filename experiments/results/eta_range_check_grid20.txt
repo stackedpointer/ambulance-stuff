@@ -1,11 +1,9 @@
-Live route check on simulator run 4 (grid20), 11750 road ends checked
-Aim: real time inside the range about 80% of the time
+Live route check on simulator run 4 (grid20), 11251 answers
+Each cell: % of real times inside the range / average range width
 
-(lean > 0 means the real trip was slower than the middle guess)
-
-how far ahead |   count | middle error |   lean   |  add-up: inside / width | sqrt rule: inside / width
-       0-60 s |     869 |        7.3 s |   -3.6 s |       75.0% /   22.6 s |         74.9% /   22.2 s
-     60-120 s |    1818 |       11.6 s |    0.4 s |       81.9% /   32.8 s |         75.7% /   25.9 s
-    120-240 s |    3345 |       22.7 s |    5.7 s |       86.3% /   66.3 s |         61.2% /   39.9 s
-    240-480 s |    4673 |       43.2 s |   19.9 s |       91.9% /  129.2 s |         46.5% /   57.8 s
-      480 s + |    1045 |       67.5 s |   56.2 s |       94.3% /  176.7 s |         38.8% /   68.2 s
+ahead   |  count | middle err |  add up (80%)  |  sqrt (80%)    | calibrated 80% | calibrated 90%
+0 s+    |   1468 |      2.8 s |  81.2% /   9.0 s |  81.2% /   9.0 s |  81.3% /   9.0 s |  90.9% /  11.7 s
+60 s+   |   2895 |      6.7 s |  82.3% /  22.4 s |  63.2% /  14.5 s |  81.0% /  21.5 s |  91.2% /  27.8 s
+120 s+  |   3774 |     13.3 s |  83.9% /  45.4 s |  48.3% /  21.1 s |  78.1% /  40.4 s |  90.2% /  52.9 s
+240 s+  |   3111 |     21.8 s |  85.2% /  77.2 s |  39.1% /  27.5 s |  80.5% /  69.1 s |  91.0% /  90.8 s
+480 s+  |      3 |     50.9 s |  66.7% / 140.4 s |  66.7% /  48.3 s |  66.7% / 125.6 s |  66.7% / 165.0 s
