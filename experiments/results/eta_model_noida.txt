@@ -1,0 +1,15 @@
+Arrival-time model, tested on simulator run 3 (never seen in training)
+
+Typical-time error (lower is better):
+  empty-road time (what v1 used): 4.8 s
+  our model (middle guess):       2.9 s
+
+Range check (aim: real time inside the range about 80% of the time):
+  lookahead | inside range | average range width
+      0 s   |     78.1%    |   7.1 s
+     60 s   |     77.8%    |   7.0 s
+    120 s   |     77.7%    |   6.9 s
+    240 s   |     77.6%    |   6.7 s
+    480 s   |     77.5%    |   6.5 s
+
+  all       |     77.8%
