@@ -3,8 +3,12 @@ osmnx>=2.0        # only for downloading the OpenStreetMap road map
 matplotlib>=3.8   # charts for experiments
 pytest>=8.0       # tests
 
+# Week 2
+eclipse-sumo>=1.20  # traffic simulator
+libsumo>=1.20       # runs SUMO inside Python
+lightgbm>=4.0       # arrival-time model
+pandas>=2.0         # reading training data
+
 # Added in later weeks:
-# eclipse-sumo, traci   (traffic simulator)
-# lightgbm, pandas      (arrival-time model)
 # scipy                 (Hungarian method)
 # fastapi, uvicorn      (dashboard)

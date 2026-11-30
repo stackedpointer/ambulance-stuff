@@ -13,6 +13,7 @@ import os
 
 import config
 from city.road_graph import RoadGraph, Road, load_graph
+from city.grid_city import make_grid_city
 
 
 # OSMnx sometimes gives a list of road types for one road.
@@ -44,6 +45,7 @@ def clean_name(raw_name):
 def download_map():
     import osmnx  # imported here so the rest of the project works without it
 
+    osmnx.settings.requests_timeout = 30   # give up quickly if the server is unreachable
     print("Downloading road map from OpenStreetMap...")
     osm_graph = osmnx.graph_from_point(
         (config.MAP_CENTER_LAT, config.MAP_CENTER_LON),
@@ -54,6 +56,7 @@ def download_map():
     osm_graph = osmnx.truncate.largest_component(osm_graph, strongly=True)
 
     graph = RoadGraph()
+    graph.name = "noida"
     for node_id, info in osm_graph.nodes(data=True):
         graph.add_intersection(node_id, info["y"], info["x"])
 
@@ -90,6 +93,17 @@ def get_map():
         graph.save(config.MAP_FILE)
         return graph
     return load_graph(config.MAP_FILE)
+
+
+# What every other file should call: the real map if we can get it,
+# otherwise the made-up grid city, so the project always runs.
+def get_city():
+    try:
+        return get_map()
+    except Exception as error:
+        print("Could not get the real map:", error)
+        print("Using the made-up grid city instead.")
+        return make_grid_city(config.GRID_CITY_SIZE)
 
 
 if __name__ == "__main__":

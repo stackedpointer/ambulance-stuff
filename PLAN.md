@@ -100,6 +100,7 @@ ambulance-stuff/
 │   ├── e4_many_emergencies.py 2, 4, 6 emergencies at once
 │   ├── e5_confidence_curve.py THE headline graph: red-light risk vs. delay
 │   ├── e6_greedy_vs_best.py   our scheduler vs. brute-force best order
+│   ├── eta_range_check.py     live check of whole-route arrival ranges
 │   └── results/               saved tables and charts
 │
 ├── dashboard/             the live demo
@@ -182,7 +183,7 @@ only if needed), scipy (Hungarian), FastAPI, Leaflet, matplotlib, pytest.
 |---|---|
 | 1 | Real map loads into our graph; Dijkstra + A* work and agree; KD-tree snapping works |
 | 2 | SUMO runs on the same map with traffic; dataset recorded; ETA model trained |
-| 3 | Green windows from ETA ranges; single ambulance runs through SUMO with live updates |
+| 3 | Calibrate route ranges (found in week 2: raw ranges drift far ahead); green windows from ETA ranges; single ambulance runs through SUMO with live updates |
 | 4 | Many emergencies: queue, assignment, hospital choice, survival-aware scheduler |
 | 5 | Experiments E1–E6 run over several seeds; charts saved |
 | 6 | Dashboard, ALT landmarks, report, presentation |

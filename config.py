@@ -39,8 +39,43 @@ SPEED_BY_ROAD_TYPE = {
 }
 DEFAULT_SPEED_KMH = 25
 
+# Size of the backup grid city used when the real map is missing.
+GRID_CITY_SIZE = 20
+
 # ---------------------------------------------------------------
 # Experiments
 # ---------------------------------------------------------------
 RANDOM_SEED = 42
 NUMBER_OF_TEST_PAIRS = 200
+
+# ---------------------------------------------------------------
+# Week 2: traffic simulator (SUMO)
+# ---------------------------------------------------------------
+SUMO_FOLDER = os.path.join(DATA_FOLDER, "sumo")
+TRAINING_FOLDER = os.path.join(DATA_FOLDER, "training")
+MODEL_FOLDER = os.path.join(DATA_FOLDER, "models")
+
+SIM_SECONDS = 5400              # 1.5 hours of simulated traffic
+SIM_START_CLOCK_MINUTES = 8 * 60  # the simulation starts at 8:00 am
+SIGNAL_CYCLE_SECONDS = 60       # normal traffic-light cycle length
+
+# How busy the roads are over time: (minute, share of the peak).
+# Starts quiet, builds to a rush hour, then eases off.
+TRAFFIC_PROFILE = [(0, 0.4), (15, 0.7), (30, 1.0), (60, 0.6)]
+# Cars per hour at the peak, for every 100 intersections in the map.
+PEAK_CARS_PER_HOUR_PER_100_NODES = 1100
+MIN_TRIP_METERS = 1000          # ignore very short trips
+
+# ---------------------------------------------------------------
+# Week 2: arrival-time (ETA) model
+# ---------------------------------------------------------------
+SNAPSHOT_EVERY_SECONDS = 30     # how often we "look at" every road
+# How far ahead we predict, in seconds. Each recorded trip gives one
+# training row per value, so the model learns that guesses further
+# ahead are less certain.
+LOOKAHEADS_SECONDS = [0, 60, 120, 240, 480]
+LOW_QUANTILE = 0.1              # the "fast" end of the range
+HIGH_QUANTILE = 0.9             # the "slow" end of the range
+TRAIN_SEEDS = [1, 2]            # simulator runs used for training
+TEST_SEED = 3                   # a separate run used only for testing
+CHECK_SEED = 4                  # run used for the live route check

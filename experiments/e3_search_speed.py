@@ -17,7 +17,7 @@ import random
 import time
 
 import config
-from city.load_map import get_map
+from city.load_map import get_city
 from search.astar import astar
 from search.dijkstra import fastest_route
 
@@ -29,7 +29,7 @@ def average(numbers):
 
 
 def run():
-    city = get_map()
+    city = get_city()
     rng = random.Random(config.RANDOM_SEED)
     nodes = city.all_node_ids()
 

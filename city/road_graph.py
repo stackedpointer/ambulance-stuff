@@ -11,6 +11,7 @@ The city as a graph.
 """
 
 import json
+import os
 
 
 class Intersection:
@@ -40,6 +41,7 @@ class Road:
 
 class RoadGraph:
     def __init__(self):
+        self.name = "city"        # used to name saved files (e.g. "noida")
         self.intersections = {}   # node id -> Intersection
         self.roads_out = {}       # node id -> list of Roads leaving it
         self.roads_in = {}        # node id -> list of Roads arriving at it
@@ -103,6 +105,7 @@ def load_graph(file_path):
         data = json.load(f)
 
     graph = RoadGraph()
+    graph.name = os.path.splitext(os.path.basename(file_path))[0]
     for item in data["intersections"]:
         graph.add_intersection(item[0], item[1], item[2])
     for item in data["roads"]:

@@ -13,11 +13,7 @@ traffic simulator, many emergencies, and hospital choice.
 Run:  python main.py
 """
 
-import os
-
-import config
-from city.load_map import get_map
-from city.grid_city import make_grid_city
+from city.load_map import get_city
 from city.nearest_node import NearestNodeFinder
 from search.astar import astar
 from search.dijkstra import fastest_route
@@ -25,15 +21,6 @@ from search.dijkstra import fastest_route
 # Two example points inside the downloaded area.
 INCIDENT_LAT, INCIDENT_LON = 28.5850, 77.3350    # near Sector 27
 HOSPITAL_LAT, HOSPITAL_LON = 28.6180, 77.3730    # near Sector 62
-
-
-def load_city():
-    try:
-        return get_map()
-    except Exception as error:
-        print("Could not get the real map:", error)
-        print("Using a 20x20 made-up grid city instead.")
-        return make_grid_city(20)
 
 
 # Road names along the path, without repeating the same road twice in a row.
@@ -51,7 +38,7 @@ def road_names_on_path(city, path):
 
 
 def main():
-    city = load_city()
+    city = get_city()
     print("City:", city.node_count(), "intersections,", city.road_count(), "roads")
 
     finder = NearestNodeFinder(city)
